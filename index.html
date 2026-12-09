@@ -90,10 +90,10 @@ async function login(){
     .maybeSingle();
 
   if(adminError || !admin){
-    await client.auth.signOut();
-    msg.textContent="Admin access ಇಲ್ಲ.";
-    return;
-  }
+  msg.textContent = "Admin check error: " +
+    (adminError ? adminError.message : "Admin record not found");
+  return;
+}
 
   msg.textContent="Admin Login ಯಶಸ್ವಿಯಾಗಿದೆ!";
 }
