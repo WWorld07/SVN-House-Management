@@ -95,7 +95,7 @@ async function login(){
   return;
 }
 
-  msg.textContent="Admin Login ಯಶಸ್ವಿಯಾಗಿದೆ!";
+  msg.textContent="showDashboard();
 }
 
 async function changePassword(){
@@ -127,6 +127,34 @@ async function changePassword(){
   document.getElementById("resetBox").classList.add("hidden");
   document.getElementById("loginBox").classList.remove("hidden");
 }
+
+  
+function showDashboard() {
+  document.getElementById("loginBox").classList.add("hidden");
+  document.getElementById("resetBox").classList.add("hidden");
+
+  msg.textContent = "";
+
+  let box = document.getElementById("dashboardBox");
+
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "dashboardBox";
+    document.querySelector(".card").insertBefore(box, msg);
+  }
+
+  box.innerHTML = `
+    <h3>Student Dashboard</h3>
+    <p>SVN English High School</p>
+    <hr>
+    <h4>Student Management</h4>
+    <p>ವಿದ್ಯಾರ್ಥಿಗಳ ದಾಖಲಾತಿ ಮತ್ತು ಹೌಸ್ ನಿರ್ವಹಣೆ</p>
+    <p>ಮುಂದಿನ ಹಂತದಲ್ಲಿ ದಾಖಲಾತಿ ಫಾರ್ಮ್ ಮತ್ತು ವಿದ್ಯಾರ್ಥಿಗಳ ಪಟ್ಟಿ ಸೇರಿಸಲಾಗುತ್ತದೆ.</p>
+  `;
+
+  box.classList.remove("hidden");
+}
+  
 </script>
 </body>
 </html>
