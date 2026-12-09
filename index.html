@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SVN English High School</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f2f4f8;color:#263449}
+header{background:#173b70;color:white;text-align:center;padding:24px 12px}
+main{max-width:450px;margin:35px auto;padding:15px}
+.card{background:white;padding:24px;border-radius:12px;box-shadow:0 3px 12px #0001}
+label{display:block;margin:15px 0 6px;font-weight:bold}
+input{width:100%;padding:13px;border:1px solid #ccd3df;border-radius:7px;font-size:16px}
+button{width:100%;padding:14px;margin-top:20px;background:#173b70;color:white;border:0;border-radius:7px;font-size:16px}
+#message{margin-top:15px;font-size:14px}
+</style>
+</head>
+<body>
+<header>
+<h2>SVN ENGLISH HIGH SCHOOL</h2>
+<p>House Management System</p>
+</header>
+<main>
+<div class="card">
+<h3>Admin Login</h3>
+<label>Email Address</label>
+<input type="email" id="email" placeholder="Admin email">
+<label>Password</label>
+<input type="password" id="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<p id="message"></p>
+</div>
+</main>
+<script>
+const SUPABASE_URL = "https://buoasbkdqfjvspirjpan.supabase.co";
+const SUPABASE_KEY = "sb_publishable_02HbtJ7Xp3FRyVI5oZd3Jg_4MdzsBYg";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+async function login(){
+  const email=document.getElementById("email").value.trim();
+  const password=document.getElementById("password").value;
+  const msg=document.getElementById("message");
+
+  msg.textContent="ಲಾಗಿನ್ ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ...";
+
+  const {data,error}=await supabaseClient.auth.signInWithPassword({
+    email,password
+  });
+
+  if(error){
+    msg.textContent="Login failed: "+error.message;
+    return;
+  }
+
+  const {data:admin,error:adminError}=await supabaseClient
+    .from("admin_users")
+    .select("user_id")
+    .eq("user_id",data.user.id)
+    .maybeSingle();
+
+  if(adminError || !admin){
+    await supabaseClient.auth.signOut();
+    msg.textContent="Admin access ಇಲ್ಲ.";
+    return;
+  }
+
+  msg.textContent="Admin Login ಯಶಸ್ವಿಯಾಗಿದೆ!";
+}
+</script>
+</body>
+</html>
