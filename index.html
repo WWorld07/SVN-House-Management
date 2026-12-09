@@ -144,13 +144,62 @@ function showDashboard() {
   }
 
   box.innerHTML = `
-    <h3>Student Dashboard</h3>
-    <p>SVN English High School</p>
-    <hr>
-    <h4>Student Management</h4>
-    <p>ವಿದ್ಯಾರ್ಥಿಗಳ ದಾಖಲಾತಿ ಮತ್ತು ಹೌಸ್ ನಿರ್ವಹಣೆ</p>
-    <p>ಮುಂದಿನ ಹಂತದಲ್ಲಿ ದಾಖಲಾತಿ ಫಾರ್ಮ್ ಮತ್ತು ವಿದ್ಯಾರ್ಥಿಗಳ ಪಟ್ಟಿ ಸೇರಿಸಲಾಗುತ್ತದೆ.</p>
-  `;
+    
+<h3>Student Dashboard</h3>
+<p>SVN English High School</p>
+<hr>
+
+<h4>Student Admission</h4>
+
+<label>Student Name</label>
+<input type="text" id="studentName" placeholder="Enter Student Name">
+
+<label>Class</label>
+<select id="studentClass">
+  <option value="">Select Class</option>
+  <option value="1">Class 1</option>
+  <option value="2">Class 2</option>
+  <option value="3">Class 3</option>
+  <option value="4">Class 4</option>
+  <option value="5">Class 5</option>
+  <option value="6">Class 6</option>
+  <option value="7">Class 7</option>
+  <option value="8">Class 8</option>
+  <option value="9">Class 9</option>
+  <option value="10">Class 10</option>
+</select>
+
+<label>Section</label>
+<select id="studentSection">
+  <option value="">Select Section</option>
+  <option value="A">Section A</option>
+  <option value="B">Section B</option>
+</select>
+
+<label>SATS Number (Optional)</label>
+<input type="text" id="studentSats" maxlength="9"
+       inputmode="numeric" placeholder="Enter 9-digit SATS Number">
+
+<label>House Allocation</label>
+<select id="allocationMode">
+  <option value="auto">Automatic</option>
+  <option value="manual">Manual</option>
+</select>
+
+<label>Select House (Manual Only)</label>
+<select id="studentHouse">
+  <option value="">Select House</option>
+  <option value="Red">Red House</option>
+  <option value="Yellow">Yellow House</option>
+  <option value="Green">Green House</option>
+  <option value="Blue">Blue House</option>
+</select>
+
+<button type="button" onclick="saveStudent()">Save Student</button>
+
+<hr>
+<h4>Student Records</h4>
+<div id="studentList">Student records will appear here.</div>
 
   box.classList.remove("hidden");
 }
