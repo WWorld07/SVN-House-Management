@@ -730,6 +730,13 @@ function showDashboard() {
 <button type="button" onclick="downloadBackup()">
   Download Full Backup
 </button>
+<br>
+
+<input type="file" id="restoreFile" accept=".json">
+
+<button type="button" onclick="restoreBackup()">
+  Restore Backup
+</button>
 <div id="reportResult"></div>
 
 <hr>
