@@ -98,6 +98,106 @@ async function login(){
   showDashboard();
 }
 
+  
+async function saveStudent() {
+  const name = document.getElementById("studentName").value.trim();
+  const classNo = document.getElementById("studentClass").value;
+  const section = document.getElementById("studentSection").value;
+  const sats = document.getElementById("studentSats").value.trim();
+  const mode = document.getElementById("allocationMode").value;
+  const selectedHouse = document.getElementById("studentHouse").value;
+
+  if (!name || !classNo || !section) {
+    alert("Please enter Student Name, Class and Section.");
+    return;
+  }
+
+  if (sats && !/^[0-9]{9}$/.test(sats)) {
+    alert("SATS Number must contain exactly 9 digits.");
+    return;
+  }
+
+  if (mode === "manual" && !selectedHouse) {
+    alert("Please select a House.");
+    return;
+  }
+
+  const { data: students, error: fetchError } = await client
+    .from("students")
+    .select("house, class_no, section, status")
+    .eq("status", "active");
+
+  if (fetchError) {
+    alert("Could not load student records: " + fetchError.message);
+    return;
+  }
+
+  const houses = ["Red", "Yellow", "Green", "Blue"];
+  const classCounts = {Red:0, Yellow:0, Green:0, Blue:0};
+  const totalCounts = {Red:0, Yellow:0, Green:0, Blue:0};
+
+  students.forEach(s => {
+    if (totalCounts[s.house] !== undefined) {
+      totalCounts[s.house]++;
+    }
+
+    if (
+      Number(s.class_no) === Number(classNo) &&
+      s.section === section &&
+      classCounts[s.house] !== undefined
+    ) {
+      classCounts[s.house]++;
+    }
+  });
+
+  let house;
+
+  if (mode === "auto") {
+    house = houses.sort((a, b) =>
+      classCounts[a] - classCounts[b] ||
+      totalCounts[a] - totalCounts[b]
+    )[0];
+  } else {
+    house = selectedHouse;
+
+    const minimum = Math.min(...houses.map(h => classCounts[h]));
+
+    if (classCounts[house] > minimum) {
+      const confirmChoice = confirm(
+        "Warning: " + house + " House has more students in this class and section.\n\n" +
+        "Current counts:\n" +
+        houses.map(h => h + ": " + classCounts[h]).join("\n") +
+        "\n\nDo you want to continue with this House?"
+      );
+
+      if (!confirmChoice) return;
+    }
+  }
+
+  const { error } = await client.from("students").insert({
+    student_name: name,
+    class_no: Number(classNo),
+    section: section,
+    house: house,
+    sats_number: sats || null,
+    status: "active"
+  });
+
+  if (error) {
+    alert("Student save failed: " + error.message);
+    return;
+  }
+
+  alert("Student saved successfully!\nHouse: " + house);
+
+  document.getElementById("studentName").value = "";
+  document.getElementById("studentClass").value = "";
+  document.getElementById("studentSection").value = "";
+  document.getElementById("studentSats").value = "";
+  document.getElementById("studentHouse").value = "";
+}
+  
+
 async function changePassword(){
   const password=document.getElementById("newPassword").value;
   const confirm=document.getElementById("confirmPassword").value;
