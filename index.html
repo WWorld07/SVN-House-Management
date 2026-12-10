@@ -301,11 +301,16 @@ async function loadStudents() {
         <td>${s.house}</td>
         <td>${s.status === "active" ? "Active" : "TC Issued"}</td>
         <td>
-          <button type="button"
-            onclick="deleteStudent('${s.id}')">
-            Delete
-          </button>
-        </td>
+  <button type="button"
+    onclick="editStudent('${s.id}')">
+    Edit
+  </button>
+
+  <button type="button"
+    onclick="deleteStudent('${s.id}')">
+    Delete
+  </button>
+</td>
       </tr>
     `;
   });
