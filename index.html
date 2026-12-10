@@ -340,7 +340,82 @@ async function deleteStudent(id) {
   alert("Student deleted successfully!");
   await loadStudents();
 }
+async function editStudent(id) {
+  const { data: s, error: fetchError } = await client
+    .from("students")
+    .select("*")
+    .eq("id", id)
+    .single();
 
+  if (fetchError) {
+    alert("Could not load student: " + fetchError.message);
+    return;
+  }
+
+  const name = prompt("Student Name:", s.student_name);
+  if (name === null) return;
+
+  const sats = prompt("SATS Number (9 digits, optional):", s.sats_number || "");
+  if (sats === null) return;
+
+  const classNo = prompt("Class (1 to 10):", s.class_no);
+  if (classNo === null) return;
+
+  const section = prompt("Section (A or B):", s.section);
+  if (section === null) return;
+
+  const house = prompt("House (Red, Yellow, Green, Blue):", s.house);
+  if (house === null) return;
+
+  if (!name.trim()) {
+    alert("Student Name is required.");
+    return;
+  }
+
+  if (!/^[0-9]{1,2}$/.test(classNo) || Number(classNo) < 1 || Number(classNo) > 10) {
+    alert("Class must be between 1 and 10.");
+    return;
+  }
+
+  if (!["A", "B"].includes(section.trim().toUpperCase())) {
+    alert("Section must be A or B.");
+    return;
+  }
+
+  if (sats.trim() && !/^[0-9]{9}$/.test(sats.trim())) {
+    alert("SATS Number must contain exactly 9 digits.");
+    return;
+  }
+
+  const validHouses = ["Red", "Yellow", "Green", "Blue"];
+  const selectedHouse = validHouses.find(
+    h => h.toLowerCase() === house.trim().toLowerCase()
+  );
+
+  if (!selectedHouse) {
+    alert("Please enter Red, Yellow, Green or Blue.");
+    return;
+  }
+
+  const { error } = await client
+    .from("students")
+    .update({
+      student_name: name.trim(),
+      sats_number: sats.trim() || null,
+      class_no: Number(classNo),
+      section: section.trim().toUpperCase(),
+      house: selectedHouse
+    })
+    .eq("id", id);
+
+  if (error) {
+    alert("Update failed: " + error.message);
+    return;
+  }
+
+  alert("Student details updated successfully!");
+  await loadStudents();
+}
   
 
 async function changePassword(){
