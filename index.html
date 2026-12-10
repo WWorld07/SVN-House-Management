@@ -122,6 +122,24 @@ async function saveStudent() {
     alert("Please select a House.");
     return;
   }
+  const { data: duplicate, error: duplicateError } = await client
+  .from("students")
+  .select("id")
+  .eq("student_name", name)
+  .eq("class_no", Number(classNo))
+  .eq("section", section)
+  .eq("status", "active")
+  .limit(1);
+
+if (duplicateError) {
+  alert("Duplicate check failed: " + duplicateError.message);
+  return;
+}
+
+if (duplicate && duplicate.length > 0) {
+  alert("This student name already exists in this class and section!");
+  return;
+}
 
   const { data: students, error: fetchError } = await client
     .from("students")
