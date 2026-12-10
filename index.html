@@ -157,9 +157,10 @@ alert("Login function started");
   }
 
   const filtered = students.filter(s =>
-    (!classNo || Number(s.class_no) === Number(classNo)) &&
-    (!section || s.section === section)
-  );
+  (!classNo || Number(s.class_no) === Number(classNo)) &&
+  (!section || s.section === section) &&
+  (!house || s.house === house)
+);
 
   const houses = ["Red", "Yellow", "Green", "Blue"];
   const counts = {Red:0, Yellow:0, Green:0, Blue:0};
