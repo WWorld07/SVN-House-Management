@@ -72,7 +72,8 @@ async function login(){
   const email=document.getElementById("email").value.trim();
   const password=document.getElementById("password").value;
 
-  msg.textContent="Checking login...";
+  msg.textContent="Login button is working...";
+alert("Login function started");
 
   const {data,error}=await client.auth.signInWithPassword({
     email,password
