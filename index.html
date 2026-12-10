@@ -219,6 +219,65 @@ alert("Login function started");
 
   html += "</table></div>";
   result.innerHTML = html;
+  }async function exportReport() {
+  const classNo = document.getElementById("reportClass").value;
+  const section = document.getElementById("reportSection").value;
+
+  const { data: students, error } = await client
+    .from("students")
+    .select("student_name, sats_number, class_no, section, house")
+    .eq("status", "active")
+    .order("class_no")
+    .order("section")
+    .order("student_name");
+
+  if (error) {
+    alert("Export failed: " + error.message);
+    return;
+  }
+
+  const filtered = students.filter(s =>
+    (!classNo || Number(s.class_no) === Number(classNo)) &&
+    (!section || s.section === section)
+  );
+
+  if (filtered.length === 0) {
+    alert("No student records to export.");
+    return;
+  }
+
+  const rows = [
+    ["Sl.No", "Student Name", "SATS Number", "Class", "Section", "House"]
+  ];
+
+  filtered.forEach((s, i) => {
+    rows.push([
+      i + 1,
+      s.student_name,
+      s.sats_number || "",
+      s.class_no,
+      s.section,
+      s.house
+    ]);
+  });
+
+  const csv = "\uFEFF" + rows.map(row =>
+    row.map(value =>
+      '"' + String(value).replace(/"/g, '""') + '"'
+    ).join(",")
+  ).join("\r\n");
+
+  const blob = new Blob([csv], {
+    type: "text/csv;charset=utf-8;"
+  });
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "SVN_Student_Report.csv";
+  link.click();
+
+  URL.revokeObjectURL(url);
   }
 
   
