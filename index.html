@@ -163,7 +163,8 @@ alert("Login function started");
 );
 
   const houses = ["Red", "Yellow", "Green", "Blue"];
-  const counts = {Red:0, Yellow:0, Green:0, Blue:0};
+ const displayHouses = house ? [house] : houses;
+    const counts = {Red:0, Yellow:0, Green:0, Blue:0};
 
   filtered.forEach(s => {
     if (counts[s.house] !== undefined) {
