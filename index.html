@@ -311,6 +311,51 @@ async function downloadBackup() {
   URL.revokeObjectURL(url);
   alert("Backup downloaded successfully!");
 }
+  async function restoreBackup() {
+  const file = document.getElementById("restoreFile").files[0];
+
+  if (!file) {
+    alert("Please select a backup file.");
+    return;
+  }
+
+  if (!confirm("Restore student records from this backup?")) {
+    return;
+  }
+
+  try {
+    const text = await file.text();
+    const backup = JSON.parse(text);
+
+    if (
+      backup.school !== "SVN English High School" ||
+      !Array.isArray(backup.students)
+    ) {
+      alert("Invalid backup file.");
+      return;
+    }
+
+    if (!backup.students.every(s => s.id && s.student_name)) {
+      alert("Backup contains invalid student records.");
+      return;
+    }
+
+    const { error } = await client
+      .from("students")
+      .upsert(backup.students, { onConflict: "id" });
+
+    if (error) {
+      alert("Restore failed: " + error.message);
+      return;
+    }
+
+    alert("Backup restored successfully!");
+    await loadStudents();
+
+  } catch (error) {
+    alert("Invalid backup file: " + error.message);
+  }
+  }
   
 async function saveStudent() {
   const name = document.getElementById("studentName").value.trim();
