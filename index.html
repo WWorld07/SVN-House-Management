@@ -279,7 +279,38 @@ alert("Login function started");
 
   URL.revokeObjectURL(url);
   }
+async function downloadBackup() {
+  const { data, error } = await client
+    .from("students")
+    .select("*")
+    .order("class_no")
+    .order("student_name");
 
+  if (error) {
+    alert("Backup failed: " + error.message);
+    return;
+  }
+
+  const backup = {
+    school: "SVN English High School",
+    backup_date: new Date().toISOString(),
+    students: data
+  };
+
+  const blob = new Blob(
+    [JSON.stringify(backup, null, 2)],
+    { type: "application/json" }
+  );
+
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "SVN_Student_Backup.json";
+  a.click();
+
+  URL.revokeObjectURL(url);
+  alert("Backup downloaded successfully!");
+}
   
 async function saveStudent() {
   const name = document.getElementById("studentName").value.trim();
