@@ -135,6 +135,91 @@ alert("Login function started");
 
   showDashboard();
 }
+  async function generateReport() {
+  const classNo = document.getElementById("reportClass").value;
+  const section = document.getElementById("reportSection").value;
+  const result = document.getElementById("reportResult");
+
+  result.innerHTML = "Loading report...";
+
+  const { data: students, error } = await client
+    .from("students")
+    .select("student_name, sats_number, class_no, section, house")
+    .eq("status", "active")
+    .order("class_no")
+    .order("section")
+    .order("student_name");
+
+  if (error) {
+    result.textContent = "Report error: " + error.message;
+    return;
+  }
+
+  const filtered = students.filter(s =>
+    (!classNo || Number(s.class_no) === Number(classNo)) &&
+    (!section || s.section === section)
+  );
+
+  const houses = ["Red", "Yellow", "Green", "Blue"];
+  const counts = {Red:0, Yellow:0, Green:0, Blue:0};
+
+  filtered.forEach(s => {
+    if (counts[s.house] !== undefined) {
+      counts[s.house]++;
+    }
+  });
+
+  let html = `
+    <h4>Student Summary</h4>
+    <p><b>Total Active Students: ${filtered.length}</b></p>
+    <table border="1" cellpadding="7"
+      style="width:100%;border-collapse:collapse">
+      <tr>
+        <th>House</th>
+        <th>Students</th>
+      </tr>
+  `;
+
+  houses.forEach(h => {
+    html += `<tr><td>${h}</td><td>${counts[h]}</td></tr>`;
+  });
+
+  html += `</table>
+    <h4>Student List</h4>
+    <div style="overflow-x:auto">
+    <table border="1" cellpadding="7"
+      style="width:100%;border-collapse:collapse">
+      <tr>
+        <th>Sl.No</th>
+        <th>Name</th>
+        <th>SATS</th>
+        <th>Class</th>
+        <th>Section</th>
+        <th>House</th>
+      </tr>
+  `;
+
+  filtered.forEach((s, i) => {
+    const safeName = String(s.student_name).replace(/[&<>"']/g, c => ({
+      "&":"&amp;", "<":"&lt;", ">":"&gt;",
+      '"':"&quot;", "'":"&#39;"
+    }[c]));
+
+    html += `
+      <tr>
+        <td>${i + 1}</td>
+        <td>${safeName}</td>
+        <td>${s.sats_number || "-"}</td>
+        <td>${s.class_no}</td>
+        <td>${s.section}</td>
+        <td>${s.house}</td>
+      </tr>
+    `;
+  });
+
+  html += "</table></div>";
+  result.innerHTML = html;
+  }
 
   
 async function saveStudent() {
