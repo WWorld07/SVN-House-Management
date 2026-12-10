@@ -272,7 +272,7 @@ async function loadStudents() {
     return;
   }
 
-  let html = `
+  let html = `<div style="width:100%;max-width:100%;overflow-x:auto;">
     <table border="1" cellpadding="7" cellspacing="0"
       style="width:100%;border-collapse:collapse;font-size:13px">
       <tr>
@@ -310,7 +310,7 @@ async function loadStudents() {
     `;
   });
 
-  html += "</table>";
+  html += "</table></div>";
   list.innerHTML = html;
   console.log("Delete buttons loaded");
 }
