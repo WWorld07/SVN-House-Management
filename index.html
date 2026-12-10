@@ -215,7 +215,7 @@ if (duplicate && duplicate.length > 0) {
   document.getElementById("studentSats").value = "";
   document.getElementById("studentHouse").value = "";
 }
-  async function loadStudents() {
+async function loadStudents() {
   const { data: students, error } = await client
     .from("students")
     .select("id, student_name, sats_number, class_no, section, house, status")
@@ -246,6 +246,7 @@ if (duplicate && duplicate.length > 0) {
         <th>Section</th>
         <th>House</th>
         <th>Status</th>
+        <th>Action</th>
       </tr>
   `;
 
@@ -262,13 +263,41 @@ if (duplicate && duplicate.length > 0) {
         <td>${s.section}</td>
         <td>${s.house}</td>
         <td>${s.status === "active" ? "Active" : "TC Issued"}</td>
+        <td>
+          <button type="button"
+            onclick="deleteStudent('${s.id}')">
+            Delete
+          </button>
+        </td>
       </tr>
     `;
   });
 
   html += "</table>";
   list.innerHTML = html;
+}
+
+async function deleteStudent(id) {
+  const confirmDelete = confirm(
+    "Are you sure you want to permanently delete this student?"
+  );
+
+  if (!confirmDelete) return;
+
+  const { error } = await client
+    .from("students")
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    alert("Delete failed: " + error.message);
+    return;
   }
+
+  alert("Student deleted successfully!");
+  await loadStudents();
+}
+
   
 
 async function changePassword(){
