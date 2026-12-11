@@ -484,7 +484,7 @@ if (duplicate && duplicate.length > 0) {
 async function loadStudents() {
   const { data: students, error } = await client
     .from("students")
-    .select("id, student_name, sats_number, class_no, section, house, status")
+    .select("id, student_name, sats_number, class_no, section, house, gender, status")
     .order("class_no")
     .order("section")
     .order("student_name");
