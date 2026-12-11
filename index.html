@@ -600,6 +600,11 @@ if (gender === null) return;
   const house = prompt("House (Red, Yellow, Green, Blue):", s.house);
   if (house === null) return;
 
+  if (!["Boy", "Girl"].includes(gender.trim())) {
+  alert("Gender must be Boy or Girl.");
+  return;
+  }
+
   if (!name.trim()) {
     alert("Student Name is required.");
     return;
