@@ -160,7 +160,8 @@ alert("Login function started");
   const filtered = students.filter(s =>
   (!classNo || Number(s.class_no) === Number(classNo)) &&
   (!section || s.section === section) &&
-  (!house || s.house === house)
+  (!house || s.house === house) &&
+  (!gender || s.gender === gender)
 );
 
   const houses = ["Red", "Yellow", "Green", "Blue"];
