@@ -588,6 +588,8 @@ async function editStudent(id) {
 
   const sats = prompt("SATS Number (9 digits, optional):", s.sats_number || "");
   if (sats === null) return;
+  const gender = prompt("Gender (Boy or Girl):", s.gender || "");
+if (gender === null) return;
 
   const classNo = prompt("Class (1 to 10):", s.class_no);
   if (classNo === null) return;
