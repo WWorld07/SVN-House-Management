@@ -529,6 +529,7 @@ async function loadStudents() {
         <td>${s.class_no}</td>
         <td>${s.section}</td>
         <td>${s.house}</td>
+        <td>${s.gender || "-"}</td>
         <td>${s.status === "active" ? "Active" : "TC Issued"}</td>
         <td>
   <button type="button"
