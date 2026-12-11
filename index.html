@@ -234,7 +234,7 @@ alert("Login function started");
 
   const { data: students, error } = await client
     .from("students")
-    .select("student_name, sats_number, class_no, section, house")
+    .select("student_name, sats_number, class_no, section, house, gender")
     .eq("status", "active")
     .order("class_no")
     .order("section")
