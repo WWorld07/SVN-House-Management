@@ -373,6 +373,10 @@ async function saveStudent() {
     alert("Please enter Student Name, Class and Section.");
     return;
   }
+  if (!gender) {
+  alert("Please select Gender.");
+  return;
+  }
 
   if (sats && !/^[0-9]{9}$/.test(sats)) {
     alert("SATS Number must contain exactly 9 digits.");
