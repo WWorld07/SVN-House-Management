@@ -144,6 +144,16 @@ alert("Login function started");
 
   result.innerHTML = "Loading report...";
 
+
+async function generateReport() {
+  const classNo = document.getElementById("reportClass").value;
+  const section = document.getElementById("reportSection").value;
+  const house = document.getElementById("reportHouse").value;
+  const gender = document.getElementById("reportGender").value;
+  const result = document.getElementById("reportResult");
+
+  result.innerHTML = "Loading report...";
+
   const { data: students, error } = await client
     .from("students")
     .select("student_name, sats_number, class_no, section, house, gender")
@@ -158,66 +168,121 @@ alert("Login function started");
   }
 
   const filtered = students.filter(s =>
-  (!classNo || Number(s.class_no) === Number(classNo)) &&
-  (!section || s.section === section) &&
-  (!house || s.house === house) &&
-  (!gender || s.gender === gender)
-);
-
-  const houses = ["Red", "Yellow", "Green", "Blue"];
-const displayHouses = house ? [house] : houses;
-
-const counts = {
-  Red: {boys: 0, girls: 0},
-  Yellow: {boys: 0, girls: 0},
-  Green: {boys: 0, girls: 0},
-  Blue: {boys: 0, girls: 0}
-};
-
-students.forEach(s => {
-  if (
     (!classNo || Number(s.class_no) === Number(classNo)) &&
     (!section || s.section === section) &&
-    counts[s.house]
-  ) {
-    if (s.gender === "Boy") counts[s.house].boys++;
-    if (s.gender === "Girl") counts[s.house].girls++;
-  }
-});
+    (!house || s.house === house) &&
+    (!gender || s.gender === gender)
+  );
+
+  const houses = ["Red", "Yellow", "Green", "Blue"];
+  const displayHouses = house ? [house] : houses;
 
   let html = `
-    <h4>Student Summary</h4>
+    <h3>House Strength Report</h3>
+  `;
+
+  const classes = classNo
+    ? [Number(classNo)]
+    : [...new Set(students.map(s => Number(s.class_no)))].sort((a, b) => a - b);
+
+  classes.forEach(c => {
+    const sections = section
+      ? [section]
+      : ["A", "B"];
+
+    sections.forEach(sec => {
+      const sectionStudents = students.filter(s =>
+        Number(s.class_no) === c &&
+        s.section === sec
+      );
+
+      if (sectionStudents.length === 0) return;
+
+      const counts = {
+        Red: {boys: 0, girls: 0},
+        Yellow: {boys: 0, girls: 0},
+        Green: {boys: 0, girls: 0},
+        Blue: {boys: 0, girls: 0}
+      };
+
+      sectionStudents.forEach(s => {
+        if (!counts[s.house]) return;
+
+        if (s.gender === "Boy") counts[s.house].boys++;
+        if (s.gender === "Girl") counts[s.house].girls++;
+      });
+
+      let totalBoys = 0;
+      let totalGirls = 0;
+
+      html += `
+        <h4>Class ${c} - Section ${sec}</h4>
+        <table border="1" cellpadding="7"
+          style="width:100%;border-collapse:collapse;margin-bottom:20px">
+          <tr>
+            <th>House</th>
+            <th>Boys</th>
+            <th>Girls</th>
+            <th>Total</th>
+          </tr>
+      `;
+
+      displayHouses.forEach(h => {
+        const boys = counts[h].boys;
+        const girls = counts[h].girls;
+
+        totalBoys += boys;
+        totalGirls += girls;
+
+        html += `
+          <tr>
+            <td>${h}</td>
+            <td>${boys}</td>
+            <td>${girls}</td>
+            <td>${boys + girls}</td>
+          </tr>
+        `;
+      });
+
+      html += `
+          <tr>
+            <th>Total</th>
+            <th>${totalBoys}</th>
+            <th>${totalGirls}</th>
+            <th>${totalBoys + totalGirls}</th>
+          </tr>
+        </table>
+      `;
+    });
+  });
+
+  html += `
+    <h3>Student Summary</h3>
     <p><b>Total Active Students: ${filtered.length}</b></p>
-<p><b>Total Boys: ${filtered.filter(s => s.gender === "Boy").length}</b></p>
-<p><b>Total Girls: ${filtered.filter(s => s.gender === "Girl").length}</b></p>
-<p><b>Whole School Boys: ${students.filter(s => s.gender === "Boy").length}</b></p>
-<p><b>Whole School Girls: ${students.filter(s => s.gender === "Girl").length}</b></p>
+    <p><b>Total Boys: ${filtered.filter(s => s.gender === "Boy").length}</b></p>
+    <p><b>Total Girls: ${filtered.filter(s => s.gender === "Girl").length}</b></p>
+
+    <h3>Student List</h3>
     <table border="1" cellpadding="7"
       style="width:100%;border-collapse:collapse">
       <tr>
+        <th>Sl.No</th>
+        <th>Student Name</th>
+        <th>SATS Number</th>
+        <th>Class</th>
+        <th>Section</th>
         <th>House</th>
-<th>Boys</th>
-<th>Girls</th>
-<th>Total</th>
+        <th>Gender</th>
       </tr>
   `;
 
- displayHouses.forEach(h => {
-  const boys = counts[h].boys;
-  const girls = counts[h].girls;
-
-  html += `<tr>
-    <td>${h}</td>
-    <td>${boys}</td>
-    <td>${girls}</td>
-    <td>${boys + girls}</td>
-  </tr>`;
-});
-
   filtered.forEach((s, i) => {
     const safeName = String(s.student_name).replace(/[&<>"']/g, c => ({
-      "&":"&amp;", "<":"&lt;", ">":"&gt;",
-      '"':"&quot;", "'":"&#39;"
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#39;"
     }[c]));
 
     html += `
@@ -233,9 +298,10 @@ students.forEach(s => {
     `;
   });
 
-  html += "</table></div>";
+  html += "</table>";
   result.innerHTML = html;
-  }
+}
+
   async function showGenderLists() {
   const result = document.getElementById("genderLists");
   result.innerHTML = "Loading students...";
