@@ -303,7 +303,52 @@ async function generateReport() {
       </tr>
     </table>
   `;
-  html += `
+  
+  // House-wise Student Lists
+  html += `<h3>House-wise Student Lists</h3>`;
+
+  ["Red", "Yellow", "Green", "Blue"].forEach(h => {
+    html += `<h4>${h} House</h4>`;
+
+    ["Boy", "Girl"].forEach(g => {
+      const list = students.filter(s =>
+        s.house === h && s.gender === g
+      );
+
+      html += `
+        <h5>${g === "Boy" ? "Boys List" : "Girls List"}</h5>
+        <table border="1" cellpadding="7"
+          style="width:100%;border-collapse:collapse;margin-bottom:15px">
+          <tr>
+            <th>Sl.No</th>
+            <th>Student Name</th>
+            <th>Class</th>
+            <th>Section</th>
+          </tr>
+      `;
+
+      list.forEach((s, i) => {
+        const safeName = String(s.student_name).replace(/[&<>"']/g, c => ({
+          "&":"&amp;",
+          "<":"&lt;",
+          ">":"&gt;",
+          '"':"&quot;",
+          "'":"&#39;"
+        }[c]));
+
+        html += `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${safeName}</td>
+            <td>${s.class_no}</td>
+            <td>${s.section}</td>
+          </tr>
+        `;
+      });
+
+      html += `</table>`;
+    });
+  });
     <h3>Student Summary</h3>
     <p><b>Total Active Students: ${filtered.length}</b></p>
     <p><b>Total Boys: ${filtered.filter(s => s.gender === "Boy").length}</b></p>
