@@ -190,6 +190,8 @@ students.forEach(s => {
     <p><b>Total Active Students: ${filtered.length}</b></p>
 <p><b>Total Boys: ${filtered.filter(s => s.gender === "Boy").length}</b></p>
 <p><b>Total Girls: ${filtered.filter(s => s.gender === "Girl").length}</b></p>
+<p><b>Whole School Boys: ${students.filter(s => s.gender === "Boy").length}</b></p>
+<p><b>Whole School Girls: ${students.filter(s => s.gender === "Girl").length}</b></p>
     <table border="1" cellpadding="7"
       style="width:100%;border-collapse:collapse">
       <tr>
