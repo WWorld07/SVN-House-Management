@@ -580,6 +580,36 @@ async function downloadBackup() {
   }
   }
   
+async function annualPromotion() {
+  if (!confirm("Have you downloaded the Full Backup?")) {
+    alert("Please download Full Backup before promotion.");
+    return;
+  }
+
+  if (!confirm(
+    "WARNING: Class 10 students will be permanently deleted. Classes 1 to 9 will move up by one class. Continue?"
+  )) {
+    return;
+  }
+
+  const { data, error } = await client.rpc(
+    "annual_promote_students"
+  );
+
+  if (error) {
+    alert("Promotion failed: " + error.message);
+    return;
+  }
+
+  alert(
+    "Annual Promotion Successful!\n" +
+    "Students Promoted: " + data[0].promoted_count +
+    "\nClass 10 Students Deleted: " + data[0].deleted_count
+  );
+
+  await loadStudents();
+}
+  
 
 async function saveStudent() {
   const name = document.getElementById("studentName").value.trim();
