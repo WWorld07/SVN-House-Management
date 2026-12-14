@@ -420,6 +420,7 @@ async function downloadBackup() {
   }
   }
   
+
 async function saveStudent() {
   const name = document.getElementById("studentName").value.trim();
   const classNo = document.getElementById("studentClass").value;
@@ -433,9 +434,10 @@ async function saveStudent() {
     alert("Please enter Student Name, Class and Section.");
     return;
   }
+
   if (!gender) {
-  alert("Please select Gender.");
-  return;
+    alert("Please select Gender.");
+    return;
   }
 
   if (sats && !/^[0-9]{9}$/.test(sats)) {
@@ -447,28 +449,29 @@ async function saveStudent() {
     alert("Please select a House.");
     return;
   }
+
   const { data: duplicate, error: duplicateError } = await client
-  .from("students")
-  .select("id")
-  .eq("student_name", name)
-  .eq("class_no", Number(classNo))
-  .eq("section", section)
-  .eq("status", "active")
-  .limit(1);
+    .from("students")
+    .select("id")
+    .eq("student_name", name)
+    .eq("class_no", Number(classNo))
+    .eq("section", section)
+    .eq("status", "active")
+    .limit(1);
 
-if (duplicateError) {
-  alert("Duplicate check failed: " + duplicateError.message);
-  return;
-}
+  if (duplicateError) {
+    alert("Duplicate check failed: " + duplicateError.message);
+    return;
+  }
 
-if (duplicate && duplicate.length > 0) {
-  alert("This student name already exists in this class and section!");
-  return;
-}
+  if (duplicate && duplicate.length > 0) {
+    alert("This student name already exists in this class and section!");
+    return;
+  }
 
   const { data: students, error: fetchError } = await client
     .from("students")
-    .select("house, class_no, section, status")
+    .select("house, class_no, section, status, gender")
     .eq("status", "active");
 
   if (fetchError) {
@@ -477,12 +480,20 @@ if (duplicate && duplicate.length > 0) {
   }
 
   const houses = ["Red", "Yellow", "Green", "Blue"];
-  const classCounts = {Red:0, Yellow:0, Green:0, Blue:0};
-  const totalCounts = {Red:0, Yellow:0, Green:0, Blue:0};
+
+  const classCounts = {
+    Red: 0, Yellow: 0, Green: 0, Blue: 0
+  };
+
+  const schoolCounts = {
+    Red: 0, Yellow: 0, Green: 0, Blue: 0
+  };
 
   students.forEach(s => {
-    if (totalCounts[s.house] !== undefined) {
-      totalCounts[s.house]++;
+    if (s.gender !== gender) return;
+
+    if (schoolCounts[s.house] !== undefined) {
+      schoolCounts[s.house]++;
     }
 
     if (
@@ -497,19 +508,42 @@ if (duplicate && duplicate.length > 0) {
   let house;
 
   if (mode === "auto") {
-    house = houses.sort((a, b) =>
-      classCounts[a] - classCounts[b] ||
-      totalCounts[a] - totalCounts[b]
-    )[0];
+    // 1. Find the minimum same-gender count
+    // in this Class + Section.
+    const minimumClassCount = Math.min(
+      ...houses.map(h => classCounts[h])
+    );
+
+    let tiedHouses = houses.filter(
+      h => classCounts[h] === minimumClassCount
+    );
+
+    // 2. If tied, compare whole-school
+    // same-gender counts.
+    const minimumSchoolCount = Math.min(
+      ...tiedHouses.map(h => schoolCounts[h])
+    );
+
+    tiedHouses = tiedHouses.filter(
+      h => schoolCounts[h] === minimumSchoolCount
+    );
+
+    // 3. If still tied, use fixed house order.
+    house = houses.find(h => tiedHouses.includes(h));
+
   } else {
     house = selectedHouse;
 
-    const minimum = Math.min(...houses.map(h => classCounts[h]));
+    const minimum = Math.min(
+      ...houses.map(h => classCounts[h])
+    );
 
     if (classCounts[house] > minimum) {
       const confirmChoice = confirm(
-        "Warning: " + house + " House has more students in this class and section.\n\n" +
-        "Current counts:\n" +
+        "Warning: " + house +
+        " House has more " + gender +
+        " students in this class and section.\n\n" +
+        "Current " + gender + " counts:\n" +
         houses.map(h => h + ": " + classCounts[h]).join("\n") +
         "\n\nDo you want to continue with this House?"
       );
@@ -541,6 +575,7 @@ if (duplicate && duplicate.length > 0) {
   document.getElementById("studentSats").value = "";
   document.getElementById("studentHouse").value = "";
 }
+
 async function loadStudents() {
   const { data: students, error } = await client
     .from("students")
