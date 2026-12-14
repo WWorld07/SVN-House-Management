@@ -255,7 +255,31 @@ students.forEach(s => {
     .eq("status", "active")
     .order("class_no")
     .order("section")
-    .order("student_name");
+    .order("student_name");  if (error) {
+    result.innerHTML = "Error: " + error.message;
+    return;
+  }
+  for (let c = 1; c <= 10; c++) {
+    const boys = students.filter(s =>
+      Number(s.class_no) === c && s.gender === "Boy"
+    );
+
+    const girls = students.filter(s =>
+      Number(s.class_no) === c && s.gender === "Girl"
+    );    html += `<h3>Class ${c}</h3>`;
+
+    html += `<h4>Boys (${boys.length})</h4><ol>`;
+    boys.forEach(s => {
+      html += `<li>${s.student_name} - Section ${s.section} - ${s.house}</li>`;
+    });
+    html += `</ol>`;    html += `<h4>Girls (${girls.length})</h4><ol>`;
+    girls.forEach(s => {
+      html += `<li>${s.student_name} - Section ${s.section} - ${s.house}</li>`;
+    });
+    html += `</ol>`;
+  }  result.innerHTML = html;
+  }
+  let html = "";
 
   if (error) {
     alert("Export failed: " + error.message);
