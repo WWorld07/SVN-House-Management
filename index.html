@@ -237,28 +237,23 @@ students.forEach(s => {
   result.innerHTML = html;
   }
   async function showGenderLists() {
-      const result = document.getElementById("genderLists");
+  const result = document.getElementById("genderLists");
   result.innerHTML = "Loading students...";
-      const { data: students, error } = await client
+
+  const { data: students, error } = await client
     .from("students")
     .select("student_name, class_no, section, house, gender")
     .eq("status", "active")
     .order("class_no")
     .order("student_name");
-  async function exportReport() {
-  const classNo = document.getElementById("reportClass").value;
-  const section = document.getElementById("reportSection").value;
 
-  const { data: students, error } = await client
-    .from("students")
-    .select("student_name, sats_number, class_no, section, house, gender")
-    .eq("status", "active")
-    .order("class_no")
-    .order("section")
-    .order("student_name");  if (error) {
+  if (error) {
     result.innerHTML = "Error: " + error.message;
     return;
   }
+
+  let html = "";
+
   for (let c = 1; c <= 10; c++) {
     const boys = students.filter(s =>
       Number(s.class_no) === c && s.gender === "Boy"
@@ -266,69 +261,27 @@ students.forEach(s => {
 
     const girls = students.filter(s =>
       Number(s.class_no) === c && s.gender === "Girl"
-    );    html += `<h3>Class ${c}</h3>`;
+    );
+
+    html += `<h3>Class ${c}</h3>`;
 
     html += `<h4>Boys (${boys.length})</h4><ol>`;
     boys.forEach(s => {
       html += `<li>${s.student_name} - Section ${s.section} - ${s.house}</li>`;
     });
-    html += `</ol>`;    html += `<h4>Girls (${girls.length})</h4><ol>`;
+    html += `</ol>`;
+
+    html += `<h4>Girls (${girls.length})</h4><ol>`;
     girls.forEach(s => {
       html += `<li>${s.student_name} - Section ${s.section} - ${s.house}</li>`;
     });
     html += `</ol>`;
-  }  result.innerHTML = html;
-  }
-  let html = "";
-
-  if (error) {
-    alert("Export failed: " + error.message);
-    return;
   }
 
-  const filtered = students.filter(s =>
-    (!classNo || Number(s.class_no) === Number(classNo)) &&
-    (!section || s.section === section)
-  );
+  result.innerHTML = html;
+}
 
-  if (filtered.length === 0) {
-    alert("No student records to export.");
-    return;
-  }
-
-  const rows = [
-  ["Sl.No", "Student Name", "SATS Number", "Class", "Section", "House", "Gender"]
-];
-  filtered.forEach((s, i) => {
-    rows.push([
-      i + 1,
-      s.student_name,
-      s.sats_number || "",
-      s.class_no,
-      s.section,
-      s.house,
-      s.gender || ""
-    ]);
-  });
-
-  const csv = "\uFEFF" + rows.map(row =>
-    row.map(value =>
-      '"' + String(value).replace(/"/g, '""') + '"'
-    ).join(",")
-  ).join("\r\n");
-
-  const blob = new Blob([csv], {
-    type: "text/csv;charset=utf-8;"
-  });
-
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "SVN_Student_Report.csv";
-  link.click();
-
-  URL.revokeObjectURL(url);
-  }
+async function exportReport() {
 async function downloadBackup() {
   const { data, error } = await client
     .from("students")
