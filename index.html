@@ -349,6 +349,8 @@ async function generateReport() {
       html += `</table>`;
     });
   });
+
+    html += `
     <h3>Student Summary</h3>
     <p><b>Total Active Students: ${filtered.length}</b></p>
     <p><b>Total Boys: ${filtered.filter(s => s.gender === "Boy").length}</b></p>
