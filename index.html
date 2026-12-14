@@ -247,7 +247,62 @@ async function generateReport() {
       `;
     });
   });
+  // Overall School House Strength
+  const schoolCounts = {
+    Red: {boys: 0, girls: 0},
+    Yellow: {boys: 0, girls: 0},
+    Green: {boys: 0, girls: 0},
+    Blue: {boys: 0, girls: 0}
+  };
 
+  students.forEach(s => {
+    if (!schoolCounts[s.house]) return;
+
+    if (s.gender === "Boy") schoolCounts[s.house].boys++;
+    if (s.gender === "Girl") schoolCounts[s.house].girls++;
+  });
+
+  let schoolBoys = 0;
+  let schoolGirls = 0;
+
+  html += `
+    <h3>Overall School House Strength</h3>
+    <table border="1" cellpadding="7"
+      style="width:100%;border-collapse:collapse;margin-bottom:20px">
+      <tr>
+        <th>House</th>
+        <th>Boys</th>
+        <th>Girls</th>
+        <th>Total</th>
+      </tr>
+  `;
+
+  ["Red", "Yellow", "Green", "Blue"].forEach(h => {
+    const boys = schoolCounts[h].boys;
+    const girls = schoolCounts[h].girls;
+
+    schoolBoys += boys;
+    schoolGirls += girls;
+
+    html += `
+      <tr>
+        <td>${h}</td>
+        <td>${boys}</td>
+        <td>${girls}</td>
+        <td>${boys + girls}</td>
+      </tr>
+    `;
+  });
+
+  html += `
+      <tr>
+        <th>Total</th>
+        <th>${schoolBoys}</th>
+        <th>${schoolGirls}</th>
+        <th>${schoolBoys + schoolGirls}</th>
+      </tr>
+    </table>
+  `;
   html += `
     <h3>Student Summary</h3>
     <p><b>Total Active Students: ${filtered.length}</b></p>
