@@ -236,6 +236,15 @@ students.forEach(s => {
   html += "</table></div>";
   result.innerHTML = html;
   }
+  async function showGenderLists() {
+      const result = document.getElementById("genderLists");
+  result.innerHTML = "Loading students...";
+      const { data: students, error } = await client
+    .from("students")
+    .select("student_name, class_no, section, house, gender")
+    .eq("status", "active")
+    .order("class_no")
+    .order("student_name");
   async function exportReport() {
   const classNo = document.getElementById("reportClass").value;
   const section = document.getElementById("reportSection").value;
