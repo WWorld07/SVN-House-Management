@@ -194,29 +194,23 @@ students.forEach(s => {
       style="width:100%;border-collapse:collapse">
       <tr>
         <th>House</th>
-        <th>Students</th>
+<th>Boys</th>
+<th>Girls</th>
+<th>Total</th>
       </tr>
   `;
 
  displayHouses.forEach(h => {
-    html += `<tr><td>${h}</td><td>${counts[h]}</td></tr>`;
-  });
+  const boys = counts[h].boys;
+  const girls = counts[h].girls;
 
-  html += `</table>
-    <h4>Student List</h4>
-    <div style="overflow-x:auto">
-    <table border="1" cellpadding="7"
-      style="width:100%;border-collapse:collapse">
-      <tr>
-        <th>Sl.No</th>
-        <th>Name</th>
-        <th>SATS</th>
-        <th>Class</th>
-        <th>Section</th>
-        <th>House</th>
-        <th>Gender</th>
-      </tr>
-  `;
+  html += `<tr>
+    <td>${h}</td>
+    <td>${boys}</td>
+    <td>${girls}</td>
+    <td>${boys + girls}</td>
+  </tr>`;
+});
 
   filtered.forEach((s, i) => {
     const safeName = String(s.student_name).replace(/[&<>"']/g, c => ({
