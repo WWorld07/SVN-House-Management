@@ -165,14 +165,25 @@ alert("Login function started");
 );
 
   const houses = ["Red", "Yellow", "Green", "Blue"];
- const displayHouses = house ? [house] : houses;
-    const counts = {Red:0, Yellow:0, Green:0, Blue:0};
+const displayHouses = house ? [house] : houses;
 
-  filtered.forEach(s => {
-    if (counts[s.house] !== undefined) {
-      counts[s.house]++;
-    }
-  });
+const counts = {
+  Red: {boys: 0, girls: 0},
+  Yellow: {boys: 0, girls: 0},
+  Green: {boys: 0, girls: 0},
+  Blue: {boys: 0, girls: 0}
+};
+
+students.forEach(s => {
+  if (
+    (!classNo || Number(s.class_no) === Number(classNo)) &&
+    (!section || s.section === section) &&
+    counts[s.house]
+  ) {
+    if (s.gender === "Boy") counts[s.house].boys++;
+    if (s.gender === "Girl") counts[s.house].girls++;
+  }
+});
 
   let html = `
     <h4>Student Summary</h4>
