@@ -305,7 +305,12 @@ async function generateReport() {
   `;
   
   // House-wise Student Lists
-  html += `<h3>House-wise Student Lists</h3>`;
+  html += `
+  <h3>House-wise Student Lists</h3>
+  <button type="button" onclick="printHouseLists()">
+    Print House-wise Student Lists
+  </button>
+`;
 
   ["Red", "Yellow", "Green", "Blue"].forEach(h => {
     html += `<h4>${h} House</h4>`;
