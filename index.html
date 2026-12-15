@@ -948,7 +948,7 @@ async function saveStudent() {
   document.getElementById("studentHouse").value = "";
 }
 
-async function loadStudents() {
+async function loadStudents(searchTerm = "") {
   const { data: students, error } = await client
     .from("students")
     .select("id, student_name, sats_number, class_no, section, house, gender, status")
@@ -963,12 +963,40 @@ async function loadStudents() {
     return;
   }
 
-  if (!students || students.length === 0) {
-    list.textContent = "No student records found.";
+  const term = searchTerm.trim().toLowerCase();
+
+  const filteredStudents = (students || []).filter(s =>
+    String(s.student_name || "").toLowerCase().includes(term) ||
+    String(s.sats_number || "").includes(term)
+  );
+
+  let html = `
+    <h3>Find Student</h3>
+    <input
+      type="text"
+      id="studentSearch"
+      placeholder="Student Name or SATS Number"
+    >
+
+    <button type="button"
+      onclick="loadStudents(document.getElementById('studentSearch').value)">
+      Find Student
+    </button>
+
+    <button type="button" onclick="loadStudents()">
+      Show All
+    </button>
+
+    <p>Records Found: ${filteredStudents.length}</p>
+  `;
+
+  if (filteredStudents.length === 0) {
+    list.innerHTML = html + "<p>No matching student records found.</p>";
     return;
   }
 
-  let html = `<div style="width:100%;max-width:100%;overflow-x:auto;">
+  html += `
+    <div style="width:100%;overflow-x:auto;">
     <table border="1" cellpadding="7" cellspacing="0"
       style="width:100%;border-collapse:collapse;font-size:13px">
       <tr>
@@ -984,14 +1012,16 @@ async function loadStudents() {
       </tr>
   `;
 
-  students.forEach((s, i) => {
+  filteredStudents.forEach((s, i) => {
+    const safeName = String(s.student_name).replace(/[&<>"']/g, c => ({
+      "&":"&amp;", "<":"&lt;", ">":"&gt;",
+      '"':"&quot;", "'":"&#39;"
+    }[c]));
+
     html += `
       <tr>
         <td>${i + 1}</td>
-        <td>${String(s.student_name).replace(/[&<>"']/g, c => ({
-          "&":"&amp;", "<":"&lt;", ">":"&gt;",
-          '"':"&quot;", "'":"&#39;"
-        }[c]))}</td>
+        <td>${safeName}</td>
         <td>${s.sats_number || "-"}</td>
         <td>${s.class_no}</td>
         <td>${s.section}</td>
@@ -999,23 +1029,19 @@ async function loadStudents() {
         <td>${s.gender || "-"}</td>
         <td>${s.status === "active" ? "Active" : "TC Issued"}</td>
         <td>
-  <button type="button"
-    onclick="editStudent('${s.id}')">
-    Edit
-  </button>
-
-  <button type="button"
-    onclick="deleteStudent('${s.id}')">
-    Delete
-  </button>
-</td>
+          <button type="button" onclick="editStudent('${s.id}')">
+            Edit
+          </button>
+          <button type="button" onclick="deleteStudent('${s.id}')">
+            Delete
+          </button>
+        </td>
       </tr>
     `;
   });
 
   html += "</table></div>";
   list.innerHTML = html;
-  console.log("Delete buttons loaded");
 }
 
 async function deleteStudent(id) {
