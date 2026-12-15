@@ -138,6 +138,7 @@ alert("Login function started");
 }
 
 async function generateReport() {
+  try {
   const classNo = document.getElementById("reportClass").value;
   const section = document.getElementById("reportSection").value;
   const house = document.getElementById("reportHouse").value;
@@ -400,8 +401,14 @@ async function generateReport() {
     `;
   });
 
-  html += "</table>";
+    html += "</table>";
   result.innerHTML = html;
+
+  } catch (error) {
+    console.error("Report error:", error);
+    result.innerHTML = "Report error: " + error.message;
+  }
+}
 }
   function printHouseLists() {
   const content = document.getElementById("houseListsPrint");
