@@ -1307,10 +1307,10 @@ async function changePassword(){
 }
 
   
+
 function showDashboard() {
   document.getElementById("loginBox").classList.add("hidden");
   document.getElementById("resetBox").classList.add("hidden");
-
   msg.textContent = "";
 
   let box = document.getElementById("dashboardBox");
@@ -1321,140 +1321,431 @@ function showDashboard() {
     document.querySelector(".card").insertBefore(box, msg);
   }
 
+  document.body.classList.add("admin-mode");
+
+  if (!document.getElementById("adminDashboardStyle")) {
+    const style = document.createElement("style");
+    style.id = "adminDashboardStyle";
+    style.textContent = `
+      body.admin-mode { background:#f3f5f9; }
+      body.admin-mode header { display:none; }
+      body.admin-mode main {
+        max-width:100%; margin:0; padding:0;
+      }
+      body.admin-mode .card {
+        padding:0; margin:0; border-radius:0;
+        box-shadow:none; background:transparent;
+      }
+      #dashboardBox { width:100%; color:#243247; }
+      .admin-layout {
+        display:flex; min-height:100vh;
+      }
+      .admin-sidebar {
+        width:245px; flex-shrink:0;
+        background:#172554; color:white;
+        padding:24px 15px;
+      }
+      .admin-brand {
+        font-size:19px; font-weight:bold;
+        padding:8px 10px 25px;
+      }
+      .admin-brand small {
+        display:block; font-size:12px;
+        font-weight:normal; color:#cbd5e1;
+        margin-top:7px;
+      }
+      .admin-nav button {
+        display:block; width:100%;
+        text-align:left; border:0;
+        background:transparent; color:#dbeafe;
+        padding:13px 14px; margin:5px 0;
+        border-radius:8px; cursor:pointer;
+        font-size:14px;
+      }
+      .admin-nav button:hover,
+      .admin-nav button.active {
+        background:#2563eb; color:white;
+      }
+      .admin-main {
+        flex:1; min-width:0;
+        padding:25px; overflow:hidden;
+      }
+      .admin-topbar {
+        display:flex; justify-content:space-between;
+        align-items:center; gap:12px;
+        flex-wrap:wrap; margin-bottom:25px;
+      }
+      .admin-topbar h2 { margin:0; font-size:25px; }
+      .admin-topbar p {
+        margin:5px 0 0; color:#64748b;
+      }
+      .admin-page { display:none; }
+      .admin-page.active { display:block; }
+      .admin-grid {
+        display:grid;
+        grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+        gap:16px; margin-bottom:22px;
+      }
+      .admin-stat, .admin-panel {
+        background:white; border-radius:12px;
+        padding:19px; box-shadow:0 2px 9px #0000000a;
+        margin-bottom:18px;
+      }
+      .admin-stat small { color:#64748b; }
+      .admin-stat strong {
+        display:block; font-size:29px;
+        margin-top:10px; color:#172554;
+      }
+      .admin-panel h3 { margin-top:0; }
+      .admin-house-row {
+        display:grid; grid-template-columns:90px 1fr 45px;
+        gap:10px; align-items:center; margin:16px 0;
+      }
+      .admin-bar {
+        height:12px; background:#e5e7eb;
+        border-radius:20px; overflow:hidden;
+      }
+      .admin-bar span {
+        display:block; height:100%; width:0%;
+        border-radius:20px;
+      }
+      .admin-actions {
+        display:grid;
+        grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+        gap:12px;
+      }
+      #dashboardBox input, #dashboardBox select {
+        width:100%; padding:11px;
+        border:1px solid #cbd5e1; border-radius:7px;
+        margin:6px 0 13px; box-sizing:border-box;
+      }
+      #dashboardBox label {
+        display:block; font-weight:600;
+        font-size:13px; margin-top:5px;
+      }
+      #dashboardBox button {
+        cursor:pointer; border:0;
+        border-radius:7px; padding:11px 15px;
+        background:#2563eb; color:white;
+        margin:5px 5px 5px 0;
+      }
+      #dashboardBox button:hover { opacity:.9; }
+      #dashboardBox .admin-nav button {
+        background:transparent; color:#dbeafe;
+      }
+      #dashboardBox .admin-nav button.active {
+        background:#2563eb; color:white;
+      }
+      .admin-table-wrap { overflow-x:auto; }
+      @media(max-width:760px) {
+        .admin-layout { display:block; }
+        .admin-sidebar { width:auto; padding:12px; }
+        .admin-brand { padding:5px 8px 12px; }
+        .admin-nav {
+          display:flex; overflow-x:auto; gap:5px;
+        }
+        .admin-nav button {
+          width:auto; white-space:nowrap;
+          padding:10px 12px;
+        }
+        .admin-main { padding:15px; }
+        .admin-topbar h2 { font-size:21px; }
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
   box.innerHTML = `
-    
-<h3>Student Dashboard</h3>
-<p>SVN English High School</p>
-<hr>
+    <div class="admin-layout">
 
-<h4>Student Admission</h4>
+      <aside class="admin-sidebar">
+        <div class="admin-brand">
+          SVN SCHOOL
+          <small>House Management System</small>
+        </div>
 
-<label>Student Name</label>
-<input type="text" id="studentName" placeholder="Enter Student Name">
+        <nav class="admin-nav">
+          <button class="active" onclick="showAdminPage('dashboard',this)">Dashboard</button>
+          <button onclick="showAdminPage('admission',this)">Student Admission</button>
+          <button onclick="showAdminPage('records',this)">Student Records</button>
+          <button onclick="showAdminPage('reports',this)">Reports</button>
+          <button onclick="showAdminPage('data',this)">Data Management</button>
+        </nav>
+      </aside>
 
-<label>Class</label>
-<select id="studentClass">
-  <option value="">Select Class</option>
-  <option value="1">Class 1</option>
-  <option value="2">Class 2</option>
-  <option value="3">Class 3</option>
-  <option value="4">Class 4</option>
-  <option value="5">Class 5</option>
-  <option value="6">Class 6</option>
-  <option value="7">Class 7</option>
-  <option value="8">Class 8</option>
-  <option value="9">Class 9</option>
-  <option value="10">Class 10</option>
-</select>
+      <main class="admin-main">
 
-<label>Section</label>
-<select id="studentSection">
-  <option value="">Select Section</option>
-  <option value="A">Section A</option>
-  <option value="B">Section B</option>
-</select>
+        <div class="admin-topbar">
+          <div>
+            <h2 id="adminPageTitle">Dashboard</h2>
+            <p>SVN English High School</p>
+          </div>
+          <div>School Administration</div>
+        </div>
 
-<label>SATS Number (Optional)</label>
-<label>Gender</label>
-<select id="gender" required>
-  <option value="">Select Gender</option>
-  <option value="Boy">Boy</option>
-  <option value="Girl">Girl</option>
-</select>
-<input type="text" id="studentSats" maxlength="9"
-       inputmode="numeric" placeholder="Enter 9-digit SATS Number">
+        <section id="page-dashboard" class="admin-page active">
 
-<label>House Allocation</label>
-<select id="allocationMode">
-  <option value="auto">Automatic</option>
-  <option value="manual">Manual</option>
-</select>
+          <div class="admin-grid">
+            <div class="admin-stat">
+              <small>Total Students</small>
+              <strong id="dashTotal">--</strong>
+            </div>
+            <div class="admin-stat">
+              <small>Boys</small>
+              <strong id="dashBoys">--</strong>
+            </div>
+            <div class="admin-stat">
+              <small>Girls</small>
+              <strong id="dashGirls">--</strong>
+            </div>
+          </div>
 
-<label>Select House (Manual Only)</label>
-<select id="studentHouse">
-  <option value="">Select House</option>
-  <option value="Red">Red House</option>
-  <option value="Yellow">Yellow House</option>
-  <option value="Green">Green House</option>
-  <option value="Blue">Blue House</option>
-</select>
+          <div class="admin-panel">
+            <h3>House-wise Strength</h3>
+            <div id="dashHouseStrength">Loading...</div>
+          </div>
 
-<button type="button" onclick="saveStudent()">Save Student</button>
-<h3>Annual Promotion</h3>
-<button type="button" onclick="annualPromotion()">
-  Annual Promotion
-</button>
+          <div class="admin-panel">
+            <h3>Class-wise Statistics</h3>
+            <div id="dashClassStats">Loading...</div>
+          </div>
 
-<hr>
+          <div class="admin-panel">
+            <h3>Quick Actions</h3>
+            <div class="admin-actions">
+              <button onclick="showAdminPage('admission')">+ Add Student</button>
+              <button onclick="showAdminPage('records')">View Students</button>
+              <button onclick="showAdminPage('reports')">Open Reports</button>
+            </div>
+          </div>
 
-<h3>Student Reports</h3>
+        </section>
 
-<label>Select Class</label>
-<select id="reportClass">
-  <option value="">All Classes</option>
-  <option value="1">Class 1</option>
-  <option value="2">Class 2</option>
-  <option value="3">Class 3</option>
-  <option value="4">Class 4</option>
-  <option value="5">Class 5</option>
-  <option value="6">Class 6</option>
-  <option value="7">Class 7</option>
-  <option value="8">Class 8</option>
-  <option value="9">Class 9</option>
-  <option value="10">Class 10</option>
-</select>
+        <section id="page-admission" class="admin-page">
+          <div class="admin-panel">
+            <h3>Student Admission</h3>
 
+            <label>Student Name</label>
+            <input type="text" id="studentName" placeholder="Enter Student Name">
 
+            <label>Class</label>
+            <select id="studentClass">
+              <option value="">Select Class</option>
+              ${Array.from({length:10},(_,i)=>`<option value="${i+1}">Class ${i+1}</option>`).join("")}
+            </select>
 
-<label>Select Section</label>
-<select id="reportSection">
-  <option value="">All Sections</option>
-  <option value="A">Section A</option>
-  <option value="B">Section B</option>
-</select>
-<label>Select House</label>
-<select id="reportHouse">
-  <option value="">All Houses</option>
-  <option value="Red">Red House</option>
-  <option value="Yellow">Yellow House</option>
-  <option value="Green">Green House</option>
-  <option value="Blue">Blue House</option>
-</select>
-<label>Select Gender</label>
-<select id="reportGender">
-  <option value="">All Students</option>
-  <option value="Boy">Boys</option>
-  <option value="Girl">Girls</option>
-</select>
-<button type="button" onclick="generateReport()">
-  Generate Report
-</button>
-<button type="button" onclick="showGenderLists()">Show Boys & Girls Lists</button>
-<div id="genderLists"></div>
+            <label>Section</label>
+            <select id="studentSection">
+              <option value="">Select Section</option>
+              <option value="A">Section A</option>
+              <option value="B">Section B</option>
+            </select>
 
-<button type="button" onclick="exportReport()">
-  Export to Excel
-</button>
-<button type="button" onclick="downloadBackup()">
-  Download Full Backup
-</button>
-<br>
+            <label>Gender</label>
+            <select id="gender" required>
+              <option value="">Select Gender</option>
+              <option value="Boy">Boy</option>
+              <option value="Girl">Girl</option>
+            </select>
 
-<input type="file" id="restoreFile" accept=".json">
+            <label>SATS Number (Optional)</label>
+            <input type="text" id="studentSats" maxlength="9"
+              inputmode="numeric" placeholder="Enter 9-digit SATS Number">
 
-<button type="button" onclick="restoreBackup()">
-  Restore Backup
-</button>
-<div id="reportResult"></div>
+            <label>House Allocation</label>
+            <select id="allocationMode">
+              <option value="auto">Automatic</option>
+              <option value="manual">Manual</option>
+            </select>
 
-<hr>
-<h4>Student Records</h4>
-<div id="studentList">Student records will appear here.</div>
+            <label>Select House (Manual Only)</label>
+            <select id="studentHouse">
+              <option value="">Select House</option>
+              <option value="Red">Red House</option>
+              <option value="Yellow">Yellow House</option>
+              <option value="Green">Green House</option>
+              <option value="Blue">Blue House</option>
+            </select>
+
+            <button type="button" onclick="saveStudent()">Save Student</button>
+          </div>
+        </section>
+
+        <section id="page-records" class="admin-page">
+          <div class="admin-panel">
+            <h3>Student Records</h3>
+            <div id="studentList">Student records will appear here.</div>
+          </div>
+        </section>
+
+        <section id="page-reports" class="admin-page">
+          <div class="admin-panel">
+            <h3>Student Reports</h3>
+
+            <label>Select Class</label>
+            <select id="reportClass">
+              <option value="">All Classes</option>
+              ${Array.from({length:10},(_,i)=>`<option value="${i+1}">Class ${i+1}</option>`).join("")}
+            </select>
+
+            <label>Select Section</label>
+            <select id="reportSection">
+              <option value="">All Sections</option>
+              <option value="A">Section A</option>
+              <option value="B">Section B</option>
+            </select>
+
+            <label>Select House</label>
+            <select id="reportHouse">
+              <option value="">All Houses</option>
+              <option value="Red">Red House</option>
+              <option value="Yellow">Yellow House</option>
+              <option value="Green">Green House</option>
+              <option value="Blue">Blue House</option>
+            </select>
+
+            <label>Select Gender</label>
+            <select id="reportGender">
+              <option value="">All Students</option>
+              <option value="Boy">Boys</option>
+              <option value="Girl">Girls</option>
+            </select>
+
+            <button onclick="generateReport()">Generate Report</button>
+            <button onclick="showGenderLists()">Show Boys & Girls Lists</button>
+            <div id="genderLists"></div>
+
+            <button onclick="exportReport()">Export to Excel</button>
+            <div id="reportResult"></div>
+          </div>
+        </section>
+
+        <section id="page-data" class="admin-page">
+          <div class="admin-panel">
+            <h3>Data Management</h3>
+
+            <h4>Annual Promotion</h4>
+            <p>Promote students to the next class.</p>
+            <button onclick="annualPromotion()">Annual Promotion</button>
+
+            <hr>
+
+            <h4>Backup & Restore</h4>
+            <button onclick="downloadBackup()">Download Full Backup</button>
+            <br><br>
+            <label>Restore Backup File</label>
+            <input type="file" id="restoreFile" accept=".json">
+            <button onclick="restoreBackup()">Restore Backup</button>
+          </div>
+        </section>
+
+      </main>
+    </div>
   `;
 
-  box.classList.remove("hidden"); 
+  box.classList.remove("hidden");
   loadStudents();
-}  
+  loadDashboardStats();
+}
+
+function showAdminPage(page, button) {
+  document.querySelectorAll("#dashboardBox .admin-page").forEach(section => {
+    section.classList.remove("active");
+  });
+
+  const selectedPage = document.getElementById("page-" + page);
+  if (selectedPage) selectedPage.classList.add("active");
+
+  document.querySelectorAll("#dashboardBox .admin-nav button").forEach(btn => {
+    btn.classList.remove("active");
+  });
+
+  if (button) {
+    button.classList.add("active");
+  } else {
+    const navButton = Array.from(
+      document.querySelectorAll("#dashboardBox .admin-nav button")
+    ).find(btn => btn.getAttribute("onclick").includes("'" + page + "'"));
+    if (navButton) navButton.classList.add("active");
+  }
+
+  const titles = {
+    dashboard: "Dashboard",
+    admission: "Student Admission",
+    records: "Student Records",
+    reports: "Student Reports",
+    data: "Data Management"
+  };
+
+  document.getElementById("adminPageTitle").textContent =
+    titles[page] || "Dashboard";
+
+  if (page === "records") loadStudents();
+  if (page === "dashboard") loadDashboardStats();
+}
+
+async function loadDashboardStats() {
+  const { data, error } = await client
+    .from("students")
+    .select("class_no, section, house, gender, status")
+    .eq("status", "active");
+
+  if (error) {
+    document.getElementById("dashTotal").textContent = "Error";
+    return;
+  }
+
+  const students = data || [];
+  const boys = students.filter(s => s.gender === "Boy").length;
+  const girls = students.filter(s => s.gender === "Girl").length;
+
+  document.getElementById("dashTotal").textContent = students.length;
+  document.getElementById("dashBoys").textContent = boys;
+  document.getElementById("dashGirls").textContent = girls;
+
+  const houses = ["Red", "Yellow", "Green", "Blue"];
+  const houseColors = {
+    Red: "#ef4444",
+    Yellow: "#eab308",
+    Green: "#22c55e",
+    Blue: "#3b82f6"
+  };
+
+  const houseCounts = {};
+  houses.forEach(h => {
+    houseCounts[h] = students.filter(s => s.house === h).length;
+  });
+
+  const maxHouse = Math.max(1, ...Object.values(houseCounts));
+
+  document.getElementById("dashHouseStrength").innerHTML =
+    houses.map(h => `
+      <div class="admin-house-row">
+        <strong>${h}</strong>
+        <div class="admin-bar">
+          <span style="width:${houseCounts[h] / maxHouse * 100}%;background:${houseColors[h]}"></span>
+        </div>
+        <strong>${houseCounts[h]}</strong>
+      </div>
+    `).join("");
+
+  const classCounts = {};
+  for (let i = 1; i <= 10; i++) {
+    classCounts[i] = students.filter(s => Number(s.class_no) === i).length;
+  }
+
+  document.getElementById("dashClassStats").innerHTML =
+    Object.keys(classCounts).map(c => `
+      <div class="admin-house-row">
+        <strong>Class ${c}</strong>
+        <div class="admin-bar">
+          <span style="width:${classCounts[c] / Math.max(1, students.length) * 100}%;background:#2563eb"></span>
+        </div>
+        <strong>${classCounts[c]}</strong>
+      </div>
+    `).join("");
+}
+
 
   </script>
 </body>
