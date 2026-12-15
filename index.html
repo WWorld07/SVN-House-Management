@@ -325,6 +325,75 @@ async function generateReport() {
       html += `</div>`;
   
   // House-wise Student Lists 
+    
+  // Section-wise House-wise Student Lists
+  html += `
+    <h3>Section-wise House-wise Student Lists</h3>
+  `;
+
+  for (let c = 1; c <= 10; c++) {
+    ["A", "B"].forEach(sec => {
+
+      const sectionStudents = students.filter(s =>
+        Number(s.class_no) === c &&
+        s.section === sec
+      );
+
+      html += `
+        <div id="sectionHouseLists_${c}_${sec}">
+          <h3>Class ${c} - Section ${sec}</h3>
+      `;
+
+      ["Red", "Yellow", "Green", "Blue"].forEach(h => {
+        html += `<h4>${h} House</h4>`;
+
+        ["Boy", "Girl"].forEach(g => {
+          const list = sectionStudents.filter(s =>
+            s.house === h && s.gender === g
+          );
+
+          html += `
+            <h5>${g === "Boy" ? "Boys List" : "Girls List"}</h5>
+            <table border="1" cellpadding="7"
+              style="width:100%;border-collapse:collapse;margin-bottom:15px">
+              <tr>
+                <th>Sl.No</th>
+                <th>Student Name</th>
+              </tr>
+          `;
+
+          list.forEach((s, i) => {
+            const safeName = String(s.student_name).replace(/[&<>"']/g, c => ({
+              "&":"&amp;",
+              "<":"&lt;",
+              ">":"&gt;",
+              '"':"&quot;",
+              "'":"&#39;"
+            }[c]));
+
+            html += `
+              <tr>
+                <td>${i + 1}</td>
+                <td>${safeName}</td>
+              </tr>
+            `;
+          });
+
+          html += `</table>`;
+        });
+      });
+
+      html += `</div>`;
+
+      html += `
+        <button type="button"
+          onclick="printSectionHouseLists(${c}, '${sec}')">
+          Print Class ${c} - Section ${sec}
+        </button>
+      `;
+    });
+  }
+    
   html += `<div id="houseListsPrint">`;
   html += `
   <h3>House-wise Student Lists</h3>
