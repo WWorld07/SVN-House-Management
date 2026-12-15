@@ -280,7 +280,12 @@ async function generateReport() {
   let schoolBoys = 0;
   let schoolGirls = 0;
 
-  html += `
+    html += `
+    <button type="button" onclick="printOverallStrength()">
+      Print Overall School House Strength
+    </button>
+
+    <div id="overallStrengthPrint">
     <h3>Overall School House Strength</h3>
     <table border="1" cellpadding="7"
       style="width:100%;border-collapse:collapse;margin-bottom:20px">
