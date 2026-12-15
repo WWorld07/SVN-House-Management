@@ -304,7 +304,8 @@ async function generateReport() {
     </table>
   `;
   
-  // House-wise Student Lists
+  // House-wise Student Lists 
+  html += `<div id="houseListsPrint">`;
   html += `
   <h3>House-wise Student Lists</h3>
   <button type="button" onclick="printHouseLists()">
