@@ -209,8 +209,15 @@ async function generateReport() {
       let totalGirls = 0;
 
       html += `
-        <h4>Class ${c} - Section ${sec}</h4>
-        <table border="1" cellpadding="7"
+        html += `
+  <button type="button"
+    onclick="printClassStrength(${c}, '${sec}')">
+    Print Class ${c} - Section ${sec}
+  </button>
+
+  <div id="classStrength_${c}_${sec}">
+    <h4>Class ${c} - Section ${sec}</h4>
+    <table border="1" cellpadding="7"
           style="width:100%;border-collapse:collapse;margin-bottom:20px">
           <tr>
             <th>House</th>
