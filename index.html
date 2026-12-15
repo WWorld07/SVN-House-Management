@@ -101,7 +101,7 @@ const client = window.supabase.createClient(
 );
 
 const msg = document.getElementById("message");
-  alert("JavaScript is Loaded");
+  
 
 client.auth.onAuthStateChange((event, session) => {
   if(event === "PASSWORD_RECOVERY"){
