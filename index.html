@@ -395,7 +395,7 @@ async function generateReport() {
         <td>${s.class_no}</td>
         <td>${s.section}</td>
         <td>${s.house}</td>
-        <td>${s.gender |d| "-"}</td>
+        <td>${s.gender || "-"}</td>
       </tr>
     `;
   });
