@@ -1885,6 +1885,109 @@ function renderSVNHouseGraph() {
     `).join("");
 }
     
+function renderSectionHouseGraph() {
+  const box = document.getElementById("dashClassHouseGraph");
+  if (!box) return;
+
+  const students = window.svnHouseGraphData || [];
+
+  const classNo = Number(
+    document.getElementById("svnSectionClass")?.value || 1
+  );
+
+  const section =
+    document.getElementById("svnSectionChoice")?.value || "A";
+
+  const houses = ["Red", "Yellow", "Green", "Blue"];
+
+  const counts = houses.map(h => ({
+    house: h,
+    boys: students.filter(s =>
+      Number(s.class_no) === classNo &&
+      s.section === section &&
+      s.house === h &&
+      s.gender === "Boy"
+    ).length,
+    girls: students.filter(s =>
+      Number(s.class_no) === classNo &&
+      s.section === section &&
+      s.house === h &&
+      s.gender === "Girl"
+    ).length
+  }));
+
+  const maxCount = Math.max(
+    1,
+    ...counts.flatMap(h => [h.boys, h.girls])
+  );
+
+  const boysTotal = counts.reduce((a, h) => a + h.boys, 0);
+  const girlsTotal = counts.reduce((a, h) => a + h.girls, 0);
+
+  box.innerHTML = `
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:15px">
+      <div>
+        <label>Class</label><br>
+        <select id="svnSectionClass"
+          onchange="renderSectionHouseGraph()">
+          ${Array.from({length:10}, (_,i) =>
+            `<option value="${i+1}" ${classNo===i+1?"selected":""}>
+              Class ${i+1}
+            </option>`
+          ).join("")}
+        </select>
+      </div>
+
+      <div>
+        <label>Section</label><br>
+        <select id="svnSectionChoice"
+          onchange="renderSectionHouseGraph()">
+          <option value="A" ${section==="A"?"selected":""}>Section A</option>
+          <option value="B" ${section==="B"?"selected":""}>Section B</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:15px;margin-bottom:10px;font-size:13px">
+      <span style="color:#2784d8">■ Boys</span>
+      <span style="color:#db65a6">■ Girls</span>
+    </div>
+
+    <div style="display:flex;justify-content:space-around;
+      align-items:flex-end;gap:8px;height:190px;
+      border-bottom:1px solid #ccc;padding:10px 0">
+
+      ${counts.map(h => `
+        <div style="flex:1;text-align:center;min-width:0">
+          <div style="height:145px;display:flex;
+            justify-content:center;align-items:flex-end;gap:5px">
+
+            <div style="width:35%;max-width:32px">
+              <b>${h.boys}</b>
+              <div style="height:${h.boys/maxCount*105}px;
+                background:#2784d8;border-radius:5px 5px 0 0"></div>
+            </div>
+
+            <div style="width:35%;max-width:32px">
+              <b>${h.girls}</b>
+              <div style="height:${h.girls/maxCount*105}px;
+                background:#db65a6;border-radius:5px 5px 0 0"></div>
+            </div>
+
+          </div>
+          <b style="font-size:12px">${h.house}</b>
+        </div>
+      `).join("")}
+    </div>
+
+    <div style="margin-top:15px;line-height:1.8">
+      Boys Total: <b>${boysTotal}</b><br>
+      Girls Total: <b>${girlsTotal}</b><br>
+      Total Students: <b>${boysTotal + girlsTotal}</b>
+    </div>
+  `;
+}
+    
 
 
   </script>
