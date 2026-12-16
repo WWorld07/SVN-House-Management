@@ -1757,7 +1757,7 @@ async function loadClassHouseGraph() {
 
   const { data, error } = await client
     .from("students")
-    .select("class_no, house, gender")
+    .select("class_no, section, house, gender")
     .eq("status", "active");
 
   if (error) {
