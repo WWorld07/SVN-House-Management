@@ -1651,7 +1651,7 @@ function showDashboard() {
   box.classList.remove("hidden");
   loadStudents();
   loadDashboardStats().then(() => loadClassHouseGraph());
-}
+loadSectionHouseGraph();
 
 function showAdminPage(page, button) {
   document.querySelectorAll("#dashboardBox .admin-page").forEach(section => {
