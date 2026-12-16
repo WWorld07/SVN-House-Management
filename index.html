@@ -1745,6 +1745,141 @@ async function loadDashboardStats() {
       </div>
     `).join("");
 }
+    
+async function loadClassHouseGraph() {
+  const box = document.getElementById("dashClassStats");
+  if (!box) return;
+
+  const { data, error } = await client
+    .from("students")
+    .select("class_no, house, gender")
+    .eq("status", "active");
+
+  if (error) {
+    box.innerHTML = "Error loading house statistics: " + error.message;
+    return;
+  }
+
+  window.svnHouseGraphData = data || [];
+  window.svnHouseGraphClass = 1;
+
+  box.innerHTML = `
+    <style>
+      .svn-graph-nav {
+        display:flex; justify-content:space-between;
+        align-items:center; gap:10px; margin:15px 0;
+      }
+      .svn-graph-nav button {
+        padding:9px 14px; border:0; border-radius:7px;
+        background:#263b63; color:white; cursor:pointer;
+      }
+      .svn-house-card {
+        border:1px solid #ddd; border-radius:10px;
+        padding:12px; margin:12px 0; background:white;
+      }
+      .svn-house-title {
+        font-weight:bold; font-size:16px; margin-bottom:12px;
+      }
+      .svn-gender-row {
+        display:grid; grid-template-columns:65px 38px 1fr;
+        align-items:center; gap:7px; margin:10px 0;
+      }
+      .svn-bar-bg {
+        height:13px; background:#edf0f5;
+        border-radius:10px; overflow:hidden;
+      }
+      .svn-bar { height:100%; border-radius:10px; }
+      .svn-boy { background:#2784d8; }
+      .svn-girl { background:#db65a6; }
+    </style>
+
+    <h3>Class-wise House Statistics</h3>
+
+    <div class="svn-graph-nav">
+      <button onclick="changeSVNStatsClass(-1)">◀ Previous</button>
+      <strong id="svnStatsClassLabel">Class 1 / 10</strong>
+      <button onclick="changeSVNStatsClass(1)">Next ▶</button>
+    </div>
+
+    <div id="svnHouseGraph"></div>
+  `;
+
+  renderSVNHouseGraph();
+}
+
+function changeSVNStatsClass(step) {
+  let current = window.svnHouseGraphClass + step;
+
+  if (current < 1) current = 10;
+  if (current > 10) current = 1;
+
+  window.svnHouseGraphClass = current;
+  renderSVNHouseGraph();
+}
+
+function renderSVNHouseGraph() {
+  const students = window.svnHouseGraphData || [];
+  const classNo = window.svnHouseGraphClass || 1;
+  const houses = ["Red", "Yellow", "Green", "Blue"];
+
+  const colors = {
+    Red: "#dc3545",
+    Yellow: "#d6a400",
+    Green: "#198754",
+    Blue: "#2878d0"
+  };
+
+  const counts = houses.map(house => {
+    const boys = students.filter(s =>
+      Number(s.class_no) === classNo &&
+      s.house === house && s.gender === "Boy"
+    ).length;
+
+    const girls = students.filter(s =>
+      Number(s.class_no) === classNo &&
+      s.house === house && s.gender === "Girl"
+    ).length;
+
+    return { house, boys, girls };
+  });
+
+  const maxCount = Math.max(
+    1,
+    ...counts.flatMap(x => [x.boys, x.girls])
+  );
+
+  document.getElementById("svnStatsClassLabel").textContent =
+    `Class ${classNo} / 10`;
+
+  document.getElementById("svnHouseGraph").innerHTML =
+    counts.map(item => `
+      <div class="svn-house-card">
+        <div class="svn-house-title"
+             style="color:${colors[item.house]}">
+          ${item.house} House
+        </div>
+
+        <div class="svn-gender-row">
+          <span style="color:#2784d8;font-weight:bold">Boys</span>
+          <strong>${item.boys}</strong>
+          <div class="svn-bar-bg">
+            <div class="svn-bar svn-boy"
+                 style="width:${item.boys / maxCount * 100}%"></div>
+          </div>
+        </div>
+
+        <div class="svn-gender-row">
+          <span style="color:#db65a6;font-weight:bold">Girls</span>
+          <strong>${item.girls}</strong>
+          <div class="svn-bar-bg">
+            <div class="svn-bar svn-girl"
+                 style="width:${item.girls / maxCount * 100}%"></div>
+          </div>
+        </div>
+      </div>
+    `).join("");
+}
+    
 
 
   </script>
