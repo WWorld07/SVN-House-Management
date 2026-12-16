@@ -1686,7 +1686,7 @@ function showAdminPage(page, button) {
 
   if (page === "records") loadStudents();
   loadDashboardStats().then(() => loadClassHouseGraph());
-  if (page === "dashboard") renderSectionHouseGraph();
+  
 }
 
 async function loadDashboardStats() {
