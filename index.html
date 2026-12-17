@@ -1773,227 +1773,173 @@ async function loadClassHouseGraph() {
   const students = data || [];
 
   const houses = [
-    { name: "Red", color: "#dc3545", short: "R" },
-    { name: "Yellow", color: "#d6a400", short: "Y" },
-    { name: "Green", color: "#198754", short: "G" },
-    { name: "Blue", color: "#2878d0", short: "B" }
+    { name: "Red", color: "#dc3545" },
+    { name: "Yellow", color: "#d6a400" },
+    { name: "Green", color: "#198754" },
+    { name: "Blue", color: "#2878d0" }
   ];
 
-  let sections = [];
+  const sections = [];
 
   for (let c = 1; c <= 10; c++) {
     ["A", "B"].forEach(sec => {
       sections.push({
         classNo: c,
-        section: sec
+        section: sec,
+        label: c + sec
       });
     });
   }
 
-  function makeGraph(gender) {
+  function makeHouseGenderGraph(house, gender) {
+
+    const counts = sections.map(sec =>
+      students.filter(s =>
+        Number(s.class_no) === sec.classNo &&
+        s.section === sec.section &&
+        s.house === house.name &&
+        s.gender === gender
+      ).length
+    );
+
+    const maxCount = Math.max(1, ...counts);
+    const baseY = 119;
+    const maxHeight = 82;
+
+    let bars = "";
+
+    counts.forEach((count, i) => {
+
+      const x = 23 + i * 15.4;
+      const height = count === 0
+        ? 0
+        : Math.max(2, count / maxCount * maxHeight);
+
+      const y = baseY - height;
+      const labelY = count === 0
+        ? baseY - 5
+        : Math.max(15, y - 4);
+
+      bars += `
+        <rect
+          x="${x}"
+          y="${y}"
+          width="9"
+          height="${height}"
+          rx="2"
+          fill="${house.color}">
+        </rect>
+
+        <text
+          x="${x + 4.5}"
+          y="${labelY}"
+          font-size="7"
+          text-anchor="middle"
+          fill="currentColor">
+          ${count}
+        </text>
+
+        <text
+          x="${x + 4.5}"
+          y="135"
+          font-size="7"
+          text-anchor="middle"
+          fill="currentColor">
+          ${sections[i].label}
+        </text>
+      `;
+    });
 
     return `
-      <div class="svn-gender-graph">
+      <div class="svn-chart-card">
 
-        <h3>${gender === "Boy" ? "Boys" : "Girls"}</h3>
+        <h3 style="color:${house.color}">
+          ${house.name} House – ${gender === "Boy" ? "Boys" : "Girls"}
+        </h3>
 
-        <div class="svn-house-legend">
-          ${houses.map(h => `
-            <span>
-              <i style="background:${h.color}"></i>
-              ${h.name}
-            </span>
+        <svg
+          viewBox="0 0 340 150"
+          width="100%"
+          xmlns="http://www.w3.org/2000/svg">
+
+          ${[0, 0.25, 0.5, 0.75, 1].map(v => `
+            <line
+              x1="18"
+              y1="${119 - v * maxHeight}"
+              x2="332"
+              y2="${119 - v * maxHeight}"
+              stroke="currentColor"
+              opacity="0.13">
+            </line>
           `).join("")}
-        </div>
 
-        <div class="svn-section-grid">
+          ${bars}
 
-          ${sections.map(sec => {
+        </svg>
 
-            const counts = houses.map(h => {
-
-              return students.filter(s =>
-                Number(s.class_no) === sec.classNo &&
-                s.section === sec.section &&
-                s.house === h.name &&
-                s.gender === gender
-              ).length;
-
-            });
-
-            const maxCount = Math.max(1, ...counts);
-
-            return `
-              <div class="svn-section-card">
-
-                <strong class="svn-section-title">
-                  Class ${sec.classNo} ${sec.section}
-                </strong>
-
-                <div class="svn-mini-chart">
-
-                  ${houses.map((h, i) => {
-
-                    const count = counts[i];
-                    const height = count === 0
-                      ? 0
-                      : Math.max(4, count / maxCount * 85);
-
-                    return `
-                      <div class="svn-mini-bar-item">
-
-                        <strong class="svn-bar-count">
-                          ${count}
-                        </strong>
-
-                        <div class="svn-mini-bar-area">
-
-                          <div
-                            class="svn-mini-bar"
-                            style="
-                              height:${height}px;
-                              background:${h.color};
-                            ">
-                          </div>
-
-                        </div>
-
-                        <small>${h.short}</small>
-
-                      </div>
-                    `;
-
-                  }).join("")}
-
-                </div>
-              </div>
-            `;
-
-          }).join("")}
-
-        </div>
       </div>
     `;
   }
 
-  box.innerHTML = `
+  let html = `
     <style>
 
-      .svn-gender-graph {
-        margin:18px 0;
-        padding:12px;
-        background:white;
-        border:1px solid #ddd;
-        border-radius:12px;
-      }
-
-      .svn-gender-graph h3 {
-        margin:5px 0 12px;
-        font-size:19px;
-      }
-
-      .svn-house-legend {
-        display:flex;
-        flex-wrap:wrap;
-        gap:12px;
-        margin-bottom:15px;
-        font-size:12px;
-      }
-
-      .svn-house-legend span {
-        display:flex;
-        align-items:center;
-        gap:4px;
-      }
-
-      .svn-house-legend i {
-        width:10px;
-        height:10px;
-        display:inline-block;
-        border-radius:3px;
-      }
-
-      .svn-section-grid {
+      .svn-all-charts {
         display:grid;
-        grid-template-columns:repeat(2,minmax(0,1fr));
-        gap:9px;
+        grid-template-columns:1fr;
+        gap:14px;
+        margin-top:15px;
       }
 
-      .svn-section-card {
-        border:1px solid #e1e5eb;
-        border-radius:9px;
-        padding:8px 5px;
+      .svn-chart-card {
+        background:white;
+        border:1px solid #e0e4eb;
+        border-radius:12px;
+        padding:10px 7px;
         min-width:0;
+        overflow:hidden;
       }
 
-      .svn-section-title {
+      .svn-chart-card h3 {
+        font-size:15px;
+        margin:5px 4px 10px;
+      }
+
+      .svn-chart-card svg {
         display:block;
-        text-align:center;
-        font-size:12px;
-        margin-bottom:10px;
-        color:#263b63;
+        height:auto;
+        overflow:visible;
       }
 
-      .svn-mini-chart {
-        display:flex;
-        justify-content:space-around;
-        align-items:flex-end;
-        height:120px;
-        gap:3px;
-      }
-
-      .svn-mini-bar-item {
-        flex:1;
-        min-width:0;
-        height:120px;
-        display:flex;
-        flex-direction:column;
-        align-items:center;
-        justify-content:flex-end;
-      }
-
-      .svn-bar-count {
-        font-size:10px;
-        margin-bottom:3px;
-      }
-
-      .svn-mini-bar-area {
-        height:85px;
-        width:100%;
-        display:flex;
-        align-items:flex-end;
-        justify-content:center;
-      }
-
-      .svn-mini-bar {
-        width:65%;
-        max-width:17px;
-        border-radius:4px 4px 0 0;
-      }
-
-      .svn-mini-bar-item small {
-        font-size:10px;
-        margin-top:4px;
-        font-weight:bold;
-      }
-
-      @media(min-width:700px) {
-        .svn-section-grid {
-          grid-template-columns:repeat(4,minmax(0,1fr));
+      @media (min-width:700px) {
+        .svn-all-charts {
+          grid-template-columns:repeat(2,minmax(0,1fr));
         }
       }
 
     </style>
 
-    <h3>Section-wise House Statistics</h3>
+    <h3>House-wise Boys & Girls Statistics</h3>
 
-    ${makeGraph("Boy")}
-
-    ${makeGraph("Girl")}
+    <div class="svn-all-charts">
   `;
+
+  houses.forEach(house => {
+    html += makeHouseGenderGraph(house, "Boy");
+  });
+
+  houses.forEach(house => {
+    html += makeHouseGenderGraph(house, "Girl");
+  });
+
+  html += `
+    </div>
+  `;
+
+  box.innerHTML = html;
 }
 
-    
+      
 function renderSectionHouseGraph() {
   const box = document.getElementById("dashClassHouseGraph");
   if (!box) return;
