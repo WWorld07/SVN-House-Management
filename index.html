@@ -335,10 +335,10 @@ async function generateReport() {
   for (let c = 1; c <= 10; c++) {
     ["A", "B"].forEach(sec => {
 
-      const sectionStudents = students.filter(s =>
-        Number(s.class_no) === c &&
-        s.section === sec
-      );
+      const sectionStudents = filtered.filter(s =>
+  Number(s.class_no) === c &&
+  s.section === sec
+);
 
       html += `
         <div id="sectionHouseLists_${c}_${sec}">
