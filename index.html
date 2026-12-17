@@ -1757,135 +1757,242 @@ async function loadClassHouseGraph() {
   const box = document.getElementById("dashClassHouseGraph");
   if (!box) return;
 
+  box.innerHTML = "Loading House Statistics...";
+
   const { data, error } = await client
     .from("students")
     .select("class_no, section, house, gender")
     .eq("status", "active");
 
   if (error) {
-    box.innerHTML = "Error loading house statistics: " + error.message;
+    box.innerHTML =
+      "Error loading statistics: " + error.message;
     return;
   }
 
-  window.svnHouseGraphData = data || [];
-  window.svnHouseGraphClass = 1;
+  const students = data || [];
+
+  const houses = [
+    { name: "Red", color: "#dc3545", short: "R" },
+    { name: "Yellow", color: "#d6a400", short: "Y" },
+    { name: "Green", color: "#198754", short: "G" },
+    { name: "Blue", color: "#2878d0", short: "B" }
+  ];
+
+  let sections = [];
+
+  for (let c = 1; c <= 10; c++) {
+    ["A", "B"].forEach(sec => {
+      sections.push({
+        classNo: c,
+        section: sec
+      });
+    });
+  }
+
+  function makeGraph(gender) {
+
+    return `
+      <div class="svn-gender-graph">
+
+        <h3>${gender === "Boy" ? "Boys" : "Girls"}</h3>
+
+        <div class="svn-house-legend">
+          ${houses.map(h => `
+            <span>
+              <i style="background:${h.color}"></i>
+              ${h.name}
+            </span>
+          `).join("")}
+        </div>
+
+        <div class="svn-section-grid">
+
+          ${sections.map(sec => {
+
+            const counts = houses.map(h => {
+
+              return students.filter(s =>
+                Number(s.class_no) === sec.classNo &&
+                s.section === sec.section &&
+                s.house === h.name &&
+                s.gender === gender
+              ).length;
+
+            });
+
+            const maxCount = Math.max(1, ...counts);
+
+            return `
+              <div class="svn-section-card">
+
+                <strong class="svn-section-title">
+                  Class ${sec.classNo} ${sec.section}
+                </strong>
+
+                <div class="svn-mini-chart">
+
+                  ${houses.map((h, i) => {
+
+                    const count = counts[i];
+                    const height = count === 0
+                      ? 0
+                      : Math.max(4, count / maxCount * 85);
+
+                    return `
+                      <div class="svn-mini-bar-item">
+
+                        <strong class="svn-bar-count">
+                          ${count}
+                        </strong>
+
+                        <div class="svn-mini-bar-area">
+
+                          <div
+                            class="svn-mini-bar"
+                            style="
+                              height:${height}px;
+                              background:${h.color};
+                            ">
+                          </div>
+
+                        </div>
+
+                        <small>${h.short}</small>
+
+                      </div>
+                    `;
+
+                  }).join("")}
+
+                </div>
+              </div>
+            `;
+
+          }).join("")}
+
+        </div>
+      </div>
+    `;
+  }
 
   box.innerHTML = `
     <style>
-      .svn-graph-nav {
-        display:flex; justify-content:space-between;
-        align-items:center; gap:10px; margin:15px 0;
+
+      .svn-gender-graph {
+        margin:18px 0;
+        padding:12px;
+        background:white;
+        border:1px solid #ddd;
+        border-radius:12px;
       }
-      .svn-graph-nav button {
-        padding:9px 14px; border:0; border-radius:7px;
-        background:#263b63; color:white; cursor:pointer;
+
+      .svn-gender-graph h3 {
+        margin:5px 0 12px;
+        font-size:19px;
       }
-      .svn-house-card {
-        border:1px solid #ddd; border-radius:10px;
-        padding:12px; margin:12px 0; background:white;
+
+      .svn-house-legend {
+        display:flex;
+        flex-wrap:wrap;
+        gap:12px;
+        margin-bottom:15px;
+        font-size:12px;
       }
-      .svn-house-title {
-        font-weight:bold; font-size:16px; margin-bottom:12px;
+
+      .svn-house-legend span {
+        display:flex;
+        align-items:center;
+        gap:4px;
       }
-      .svn-gender-row {
-        display:grid; grid-template-columns:65px 38px 1fr;
-        align-items:center; gap:7px; margin:10px 0;
+
+      .svn-house-legend i {
+        width:10px;
+        height:10px;
+        display:inline-block;
+        border-radius:3px;
       }
-      .svn-bar-bg {
-        height:13px; background:#edf0f5;
-        border-radius:10px; overflow:hidden;
+
+      .svn-section-grid {
+        display:grid;
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:9px;
       }
-      .svn-bar { height:100%; border-radius:10px; }
-      .svn-boy { background:#2784d8; }
-      .svn-girl { background:#db65a6; }
+
+      .svn-section-card {
+        border:1px solid #e1e5eb;
+        border-radius:9px;
+        padding:8px 5px;
+        min-width:0;
+      }
+
+      .svn-section-title {
+        display:block;
+        text-align:center;
+        font-size:12px;
+        margin-bottom:10px;
+        color:#263b63;
+      }
+
+      .svn-mini-chart {
+        display:flex;
+        justify-content:space-around;
+        align-items:flex-end;
+        height:120px;
+        gap:3px;
+      }
+
+      .svn-mini-bar-item {
+        flex:1;
+        min-width:0;
+        height:120px;
+        display:flex;
+        flex-direction:column;
+        align-items:center;
+        justify-content:flex-end;
+      }
+
+      .svn-bar-count {
+        font-size:10px;
+        margin-bottom:3px;
+      }
+
+      .svn-mini-bar-area {
+        height:85px;
+        width:100%;
+        display:flex;
+        align-items:flex-end;
+        justify-content:center;
+      }
+
+      .svn-mini-bar {
+        width:65%;
+        max-width:17px;
+        border-radius:4px 4px 0 0;
+      }
+
+      .svn-mini-bar-item small {
+        font-size:10px;
+        margin-top:4px;
+        font-weight:bold;
+      }
+
+      @media(min-width:700px) {
+        .svn-section-grid {
+          grid-template-columns:repeat(4,minmax(0,1fr));
+        }
+      }
+
     </style>
 
-    <h3>Class-wise House Statistics</h3>
+    <h3>Section-wise House Statistics</h3>
 
-    <div class="svn-graph-nav">
-      <button onclick="changeSVNStatsClass(-1)">◀ Previous</button>
-      <strong id="svnStatsClassLabel">Class 1 / 10</strong>
-      <button onclick="changeSVNStatsClass(1)">Next ▶</button>
-    </div>
+    ${makeGraph("Boy")}
 
-    <div id="svnHouseGraph"></div>
+    ${makeGraph("Girl")}
   `;
-
-  renderSectionHouseGraph();
 }
 
-function changeSVNStatsClass(step) {
-  let current = window.svnHouseGraphClass + step;
-
-  if (current < 1) current = 10;
-  if (current > 10) current = 1;
-
-  window.svnHouseGraphClass = current;
-  renderSVNHouseGraph();
-}
-
-function renderSVNHouseGraph() {
-  const students = window.svnHouseGraphData || [];
-  const classNo = window.svnHouseGraphClass || 1;
-  const houses = ["Red", "Yellow", "Green", "Blue"];
-
-  const colors = {
-    Red: "#dc3545",
-    Yellow: "#d6a400",
-    Green: "#198754",
-    Blue: "#2878d0"
-  };
-
-  const counts = houses.map(house => {
-    const boys = students.filter(s =>
-      Number(s.class_no) === classNo &&
-      s.house === house && s.gender === "Boy"
-    ).length;
-
-    const girls = students.filter(s =>
-      Number(s.class_no) === classNo &&
-      s.house === house && s.gender === "Girl"
-    ).length;
-
-    return { house, boys, girls };
-  });
-
-  const maxCount = Math.max(
-    1,
-    ...counts.flatMap(x => [x.boys, x.girls])
-  );
-
-  document.getElementById("svnStatsClassLabel").textContent =
-    `Class ${classNo} / 10`;
-
-  document.getElementById("svnHouseGraph").innerHTML =
-    counts.map(item => `
-      <div class="svn-house-card">
-        <div class="svn-house-title"
-             style="color:${colors[item.house]}">
-          ${item.house} House
-        </div>
-
-        <div class="svn-gender-row">
-          <span style="color:#2784d8;font-weight:bold">Boys</span>
-          <strong>${item.boys}</strong>
-          <div class="svn-bar-bg">
-            <div class="svn-bar svn-boy"
-                 style="width:${item.boys / maxCount * 100}%"></div>
-          </div>
-        </div>
-
-        <div class="svn-gender-row">
-          <span style="color:#db65a6;font-weight:bold">Girls</span>
-          <strong>${item.girls}</strong>
-          <div class="svn-bar-bg">
-            <div class="svn-bar svn-girl"
-                 style="width:${item.girls / maxCount * 100}%"></div>
-          </div>
-        </div>
-      </div>
-    `).join("");
-}
     
 function renderSectionHouseGraph() {
   const box = document.getElementById("dashClassHouseGraph");
