@@ -189,7 +189,7 @@ async function generateReport() {
       : ["A", "B"];
 
     sections.forEach(sec => {
-      const sectionStudents = students.filter(s =>
+      const sectionStudents = filtered.filter(s =>
         Number(s.class_no) === c &&
         s.section === sec
       );
