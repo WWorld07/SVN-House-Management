@@ -1562,23 +1562,47 @@ async function loadDashboardStats() {
     Blue: "#3b82f6"
   };
 
-  const houseCounts = {};
-  houses.forEach(h => {
-    houseCounts[h] = students.filter(s => s.house === h).length;
-  });
+  // Boys House Strength
+const boysHouseCounts = {};
+houses.forEach(h => {
+  boysHouseCounts[h] = students.filter(
+    s => s.house === h && s.gender === "Boy"
+  ).length;
+});
 
-  const maxHouse = Math.max(1, ...Object.values(houseCounts));
+const maxBoys = Math.max(1, ...Object.values(boysHouseCounts));
 
-  document.getElementById("dashHouseStrength").innerHTML =
-    houses.map(h => `
-      <div class="admin-house-row">
-        <strong>${h}</strong>
-        <div class="admin-bar">
-          <span style="width:${houseCounts[h] / maxHouse * 100}%;background:${houseColors[h]}"></span>
-        </div>
-        <strong>${houseCounts[h]}</strong>
+document.getElementById("dashBoysHouseStrength").innerHTML =
+  houses.map(h => `
+    <div class="admin-house-row">
+      <strong>${h}</strong>
+      <div class="admin-bar">
+        <span style="width:${boysHouseCounts[h] / maxBoys * 100}%;background:${houseColors[h]}"></span>
       </div>
-    `).join("");
+      <strong>${boysHouseCounts[h]}</strong>
+    </div>
+  `).join("");
+
+// Girls House Strength
+const girlsHouseCounts = {};
+houses.forEach(h => {
+  girlsHouseCounts[h] = students.filter(
+    s => s.house === h && s.gender === "Girl"
+  ).length;
+});
+
+const maxGirls = Math.max(1, ...Object.values(girlsHouseCounts));
+
+document.getElementById("dashGirlsHouseStrength").innerHTML =
+  houses.map(h => `
+    <div class="admin-house-row">
+      <strong>${h}</strong>
+      <div class="admin-bar">
+        <span style="width:${girlsHouseCounts[h] / maxGirls * 100}%;background:${houseColors[h]}"></span>
+      </div>
+      <strong>${girlsHouseCounts[h]}</strong>
+    </div>
+  `).join("");
 
   const classCounts = {};
   for (let i = 1; i <= 10; i++) {
